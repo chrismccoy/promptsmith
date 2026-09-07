@@ -1,0 +1,18 @@
+<%#
+  You are reading somebody else's work.
+
+  No data-dismiss-after, deliberately. Every other notice in this application
+  fades because it reports something the reader just did and can now correct;
+  this one reports what they are doing, and must not leave while they keep doing
+  it. The sentence about disclosure is the half that keeps the mechanism honest
+  to the person using it.
+
+  Locals: subject, expiresAt.
+%>
+<div class="notice notice-error">
+  <%- include('icon', { name: 'warn' }) %>
+  <span>
+    You are reading <strong><%= subject %></strong>'s work under an investigation
+    that expires <%= expiresAt %>. They will be told this happened.
+  </span>
+</div>

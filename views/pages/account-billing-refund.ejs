@@ -1,0 +1,48 @@
+<%#
+  Asking for money back.
+
+  A page rather than a dialog, like every other confirmation here, and it says
+  what approval would do before the request is made: the money goes back and the
+  credits come off, including below zero where they have already been spent.
+  Learning that from a balance afterwards would be learning it the wrong way.
+%>
+<%- include('../partials/head', { title: 'Request a refund', stylesheet: '/css/dashboard.css' }) %>
+<%- include('../partials/dashboard-open', {
+  active: 'account',
+  title: 'Request a refund',
+  subtitle: formatPrice(payment.cents),
+}) %>
+
+<%- include('../partials/account-tabs', { current: 'billing', hasBilling: true }) %>
+
+<% if (error) { %>
+  <div class="notice notice-error" role="alert"><%- include('../partials/icon', { name: 'warn' }) %><span><%= error %></span></div>
+<% } %>
+
+<section class="card max-w-[560px]">
+  <div class="card-head"><%- include('../partials/icon', { name: 'coins' }) %> What you are asking about</div>
+  <div class="card-body">
+    <p class="m-0 text-base font-medium text-slate-900">
+      <%= formatPrice(payment.cents) %> for <%= payment.kind.replace(/_/g, ' ') %>
+    </p>
+    <p class="help">Paid on <%= payment.created_at.slice(0, 10) %>.</p>
+    <p class="help">
+      If this is approved, the <%= payment.credits %> credits it bought come off your
+      balance. Where you have already spent them your balance goes below zero, and
+      stays there until it is topped up again.
+    </p>
+
+    <form method="post" action="/account/billing/refund/<%= payment.id %>">
+      <label class="field-label mt-3" for="reason">Why are you asking?</label>
+      <textarea class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                id="reason" name="reason" rows="4" required></textarea>
+      <p class="help">A person reads this. Say what happened.</p>
+
+      <button type="submit" class="btn btn-primary mt-3">Ask for a refund</button>
+    </form>
+  </div>
+</section>
+
+<p><a href="/account/billing">Back to billing</a></p>
+
+<%- include('../partials/dashboard-close') %>

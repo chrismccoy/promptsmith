@@ -1,0 +1,35 @@
+<%#
+  The maintenance page.
+
+  Served with 503 and Retry-After by routes/maintenance.js, never 200: a 200
+  maintenance page is one a crawler will store and serve in place of the real
+  page. noindex as well, which is the default it gets by saying nothing.
+
+  A visitor who has just signed in gets an extra line. Without it the sequence
+  reads as a failed password: you type it, the page changes, and you are looking
+  at an outage notice.
+%>
+<%- include('../partials/head', { title: 'Back shortly', indexable }) %>
+<%# bare: every link in the nav leads to another 503. %>
+<%- include('../partials/page-open', { user, active, bare: true }) %>
+
+<div class="mx-auto max-w-[540px] py-6 text-center">
+  <span class="orb fam-amber mx-auto mb-5"><%- include('../partials/icon', { name: 'warn' }) %></span>
+
+  <h1 class="m-0 mb-3 font-display text-[30px] font-bold leading-tight text-ink">Back shortly</h1>
+  <p class="m-0 mb-6 text-[16.5px] leading-[1.6] text-ink2"><%= message %></p>
+
+  <% if (user) { %>
+    <div class="row-block fam-green p-4 text-[15px] font-bold text-ink">
+      You are signed in as <%= user.email %>. You will be back where you left off
+      when this is over.
+    </div>
+  <% } else { %>
+    <div class="row-well p-4 text-[15px] text-ink2">Try again in a few minutes.</div>
+    <p class="m-0 mt-5 text-[14px] text-muted">
+      Administrator? <a class="font-bold text-purple-dark" href="/login">Sign in</a>
+    </p>
+  <% } %>
+</div>
+
+<%- include('../partials/page-close', { bare: true }) %>

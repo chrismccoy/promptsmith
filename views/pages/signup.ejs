@@ -1,0 +1,35 @@
+<%#
+  Registration. Reachable only while the open-signups setting is on; the route
+  answers 404 otherwise, so this page never renders as a disabled form.
+%>
+<%- include('../partials/head', { title: 'Create an account' }) %>
+<%- include('../partials/page-open', { user: locals.user ?? null, active: '' }) %>
+
+<div class="mx-auto w-full max-w-[460px] py-6">
+
+<div class="card">
+  <h1 class="m-0 mb-5 font-display text-[22px] font-bold text-ink">Create an account</h1>
+
+  <% if (error) { %>
+    <div class="notice-clay"><%- include('../partials/icon', { name: 'warn' }) %><span><%= error %></span></div>
+  <% } %>
+
+  <form method="post" action="/signup<%= next ? `?next=${encodeURIComponent(next)}` : '' %>">
+    <label class="field-label" for="email">Email</label>
+    <input class="field" type="email"
+           id="email" name="email" value="<%= email %>" autocomplete="username" required />
+
+    <label class="field-label mt-3" for="password">Password</label>
+    <input class="field" type="password"
+           id="password" name="password" autocomplete="new-password"
+           minlength="<%= minPassword %>" required />
+    <p class="mt-1.5 text-[13.5px] text-ink2">At least <%= minPassword %> characters.</p>
+
+    <button type="submit" class="btn mt-4 w-full">Create account</button>
+    <p class="mt-3 text-center text-[14px] text-ink2"><a class="font-bold text-purple-dark" href="/login">I already have an account</a></p>
+  </form>
+</div>
+
+</div>
+
+<%- include('../partials/page-close') %>

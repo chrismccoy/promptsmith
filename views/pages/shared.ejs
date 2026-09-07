@@ -1,0 +1,27 @@
+<%#
+  A shared result, for anyone holding the link.
+
+  Renders through the same shell and the same client modules as the owner's own
+  page, minus everything that identifies the owner: no email, no balance, no
+  navigation, no way into the editor. The prompt is here, because the prompt is
+  part of the record - which is why the share control says so before minting.
+%>
+<%- include('../partials/head', { title: 'Shared prompt evaluation' }) %>
+<%- include('../partials/shell-open', {
+  user: null,
+  credits: 0,
+  section: 'shared',
+  title: 'Prompt evaluation',
+  subtitle: 'Shared with you.',
+}) %>
+<%#
+  credits: 0 renders the intake form's out-of-credits copy, which is never seen:
+  app.js opens in the results state whenever a record is embedded, and the
+  intake state stays hidden. Better than a branch in app-body for a state
+  nobody reaches.
+%>
+<%- include('../partials/app-body', { credits: 0 }) %>
+
+<script type="application/json" id="evaluation"><%- embedded %></script>
+
+<%- include('../partials/shell-close', { section: 'shared' }) %>

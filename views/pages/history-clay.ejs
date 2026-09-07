@@ -1,0 +1,62 @@
+<%#
+  The review flow's own history.
+
+  Clay, and reached from the clay rail: somebody in the middle of evaluating
+  prompts should not cross into the dashboard to see the last one. The dashboard
+  keeps its own listing, with search and filters; this one is the recent work,
+  in the design system the reader is already in.
+
+  One row per evaluation: the grade as an orb, the prompt it was made from, and
+  the score. Deleting sends it to the same trash the dashboard uses.
+%>
+<%- include('../partials/head', { title: 'Your evaluations' }) %>
+<%- include('../partials/shell-open', {
+  user,
+  section: 'review',
+  title: 'History',
+  subtitle: total === 1 ? '1 prompt evaluated' : `${total} prompts evaluated`,
+}) %>
+
+<section class="card">
+  <h2 class="m-0 mb-5 font-display text-[23px] font-bold tracking-tight">Your evaluations</h2>
+
+  <% if (evaluations.length === 0) { %>
+    <p class="m-0 text-[15.5px] text-ink2">
+      Nothing evaluated yet. <a class="font-bold text-purple-dark" href="/review">Evaluate a prompt</a>
+      and it will appear here.
+    </p>
+  <% } else { %>
+    <ul class="m-0 flex list-none flex-col gap-3 p-0">
+      <% evaluations.forEach((row) => { %>
+        <li class="row-well flex items-center gap-4 p-4">
+          <span class="orb <%= gradeFamily(row.overall.grade) %> text-[20px] font-bold text-white"><%= row.overall.grade %></span>
+
+          <a class="min-w-0 flex-1 no-underline" href="/e/<%= row.public_id %>">
+            <span class="block truncate font-display text-[17px] font-bold text-ink"><%= row.prompt_preview %></span>
+            <span class="mt-0.5 block text-[14px] text-muted">
+              <%= row.created_at %> &middot; <%= row.prompt_chars %> characters &middot; <%= row.overall.tier %>
+            </span>
+          </a>
+
+          <span class="chip <%= gradeFamily(row.overall.grade) %> shrink-0"><%= row.overall.score %></span>
+
+          <a class="btn-quiet no-underline" href="/e/<%= row.public_id %>/delete?from=review">Delete</a>
+        </li>
+      <% }) %>
+    </ul>
+  <% } %>
+</section>
+
+<% if (pages > 1) { %>
+  <nav class="mt-5 flex items-center justify-between" aria-label="Pages">
+    <% if (page > 1) { %>
+      <a class="btn-quiet no-underline" href="/review/history?page=<%= page - 1 %>">Newer</a>
+    <% } else { %><span></span><% } %>
+    <span class="text-[14px] text-muted">Page <%= page %> of <%= pages %></span>
+    <% if (page < pages) { %>
+      <a class="btn-quiet no-underline" href="/review/history?page=<%= page + 1 %>">Older</a>
+    <% } else { %><span></span><% } %>
+  </nav>
+<% } %>
+
+<%- include('../partials/shell-close', { section: 'review', clientApp: false }) %>

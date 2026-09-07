@@ -1,0 +1,60 @@
+<%#
+  Your own account. The one page a signed-in user can change for themselves.
+%>
+<%- include('../partials/head', { title: 'Your account', stylesheet: '/css/dashboard.css' }) %>
+<%- include('../partials/dashboard-open', {
+  active: 'account',
+  title: 'Your account',
+  subtitle: user.email,
+}) %>
+
+<%- include('../partials/account-tabs', { current: 'password', hasBilling }) %>
+
+<% if (error) { %>
+  <div class="notice notice-error"><%- include('../partials/icon', { name: 'warn' }) %><span><%= error %></span></div>
+<% } %>
+
+<section class="card max-w-[480px]">
+  <div class="card-head"><%- include('../partials/icon', { name: 'user' }) %> Change your password</div>
+  <div class="card-body">
+    <form method="post" action="/account/password">
+      <label class="field-label" for="current">Current password</label>
+      <input class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" type="password"
+             id="current" name="current" autocomplete="current-password" required />
+
+      <label class="field-label mt-3" for="next">New password</label>
+      <input class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" type="password"
+             id="next" name="next" autocomplete="new-password" minlength="<%= minPassword %>" required />
+      <p class="help">At least <%= minPassword %> characters.</p>
+
+      <p class="help">Changing this signs out every other browser you are signed in on.</p>
+
+      <button type="submit" class="btn btn-primary mt-3">Change password</button>
+    </form>
+  </div>
+</section>
+
+<%#
+  What was done to this account, by somebody else.
+
+  Shown here rather than behind a third tab: a disclosure nobody navigates to is
+  not a disclosure. The category, never the note - the note is the operator's
+  record, and a note written to be read by its subject stops being honest.
+%>
+<% if (disclosures.length) { %>
+  <section class="card mt-4">
+    <div class="card-head"><%- include('../partials/icon', { name: 'clock' }) %> Account activity</div>
+    <div class="card-body">
+      <ul class="m-0 list-none p-0 text-sm text-slate-700">
+        <% disclosures.forEach((entry) => { %>
+          <li class="border-b border-slate-100 py-2 last:border-0">
+            An administrator reviewed this account's prompts and submissions on
+            <%= entry.opened_at.slice(0, 10) %>. Reason: <%= entry.category %>.
+          </li>
+        <% }) %>
+      </ul>
+    </div>
+  </section>
+<% } %>
+
+<%- include('../partials/dashboard-close') %>

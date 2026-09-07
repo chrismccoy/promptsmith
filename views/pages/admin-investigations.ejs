@@ -1,0 +1,48 @@
+<%#
+  Who looked at whose work, and why.
+
+  The one page the note appears on. It is the operator's own record: the subject
+  is shown the category, on their own account page, once the window has closed.
+%>
+<%- include('../partials/head', { title: 'Investigations', stylesheet: '/css/dashboard.css' }) %>
+<%- include('../partials/dashboard-open', {
+  active: 'investigations',
+  title: 'Investigations',
+  subtitle: rows.length === 1 ? '1 investigation' : `${rows.length} investigations`,
+}) %>
+
+<section class="card">
+  <% if (rows.length === 0) { %>
+    <p class="card-empty">Nobody has been investigated.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead>
+        <tr><th>Account</th><th>Reason</th><th>Note</th><th>Opened by</th><th>Opened</th><th>Window</th></tr>
+      </thead>
+      <tbody>
+        <% rows.forEach((row) => { %>
+          <tr>
+            <td class="font-medium text-slate-900"><%= row.subject_email %></td>
+            <td><span class="pill <%= investigationPill(row.category) %>"><%= row.category %></span></td>
+            <td class="max-w-[380px] text-slate-700"><%= row.note %></td>
+            <%# A deleted administrator leaves the record standing, with nobody named. %>
+            <td class="text-slate-500"><%= row.opener_email ?? '-' %></td>
+            <td class="whitespace-nowrap text-slate-500"><%= row.opened_at %></td>
+            <td class="whitespace-nowrap text-slate-500">
+              until <%= row.expires_at %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+  <%- include('../partials/pager', { label: 'Investigation pages', page, pages, pageLink }) %>
+</section>
+
+<p class="help mt-3">
+  This list is not a control. An administrator has the database file, so what it
+  records is that looking was deliberate and that a reason was stated - and every
+  account here is told, on its own account page, once its window has closed.
+</p>
+
+<%- include('../partials/dashboard-close') %>

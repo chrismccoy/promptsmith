@@ -1,0 +1,28 @@
+<%#
+  Something failed while handling the request. Rendered by the final error
+  handler in server.js for page requests; API requests get JSON instead.
+
+  It reads no page content and no middleware locals beyond `user`, because the
+  failure may have happened before those were set, or in the code that sets them.
+
+  Locals:
+    message   What to tell the visitor: an AppError's public message, or a
+              generic one. Never the error's internal message.
+%>
+<%- include('../partials/head', { title: 'Something went wrong' }) %>
+<%- include('../partials/page-open', { user: locals.user ?? null, active: '' }) %>
+
+<div class="mx-auto w-full max-w-[460px] py-6">
+
+<div class="card px-7 pb-9 pt-8 text-center">
+  <span class="orb fam-coral mx-auto mb-5"><%- include('../partials/icon', { name: 'warn' }) %></span>
+
+  <h1 class="m-0 mb-2 font-display text-[24px] font-bold text-ink">Something went wrong</h1>
+  <p class="m-0 mb-7 text-[15.5px] leading-[1.6] text-ink2"><%= message %></p>
+
+  <a class="btn block no-underline" href="/">Back to the start</a>
+</div>
+
+</div>
+
+<%- include('../partials/page-close') %>

@@ -1,0 +1,91 @@
+<%#
+  Where an account stands.
+
+  Figures first, then the recent work, then the way to everything else. Nothing
+  here can be done from this page: it reads, and every card is a door to the
+  page that acts.
+%>
+<%- include('../partials/head', { title: 'Dashboard', stylesheet: '/css/dashboard.css' }) %>
+<%- include('../partials/dashboard-open', {
+  active: 'dashboard',
+  title: 'Dashboard',
+  subtitle: 'Your work, your balance, and where everything lives.',
+}) %>
+
+<section class="grid grid-cols-4 gap-4 max-lg:grid-cols-2 max-sm:grid-cols-1">
+  <div class="card p-4">
+    <p class="kpi-label">Credits</p>
+    <p class="kpi-value"><%= credits %></p>
+    <p class="help"><%= ledger.used %> spent, <%= ledger.granted %> granted.</p>
+  </div>
+  <div class="card p-4">
+    <p class="kpi-label">Evaluations</p>
+    <p class="kpi-value"><%= counts.history %></p>
+    <p class="help"><%= counts.trash %> in the trash.</p>
+  </div>
+  <div class="card p-4">
+    <p class="kpi-label">Saved prompts</p>
+    <p class="kpi-value"><%= counts.prompts %></p>
+    <p class="help">The library is free and unmetered.</p>
+  </div>
+  <div class="card p-4">
+    <p class="kpi-label">Average score</p>
+    <%# Null, not zero: never having been scored is not a score of nothing. %>
+    <p class="kpi-value"><%= totals.averageScore ?? '-' %></p>
+    <p class="help"><%= totals.lastAt ? `Last on ${totals.lastAt.slice(0, 10)}.` : 'Nothing scored yet.' %></p>
+  </div>
+</section>
+
+<section class="card mt-4">
+  <div class="card-head"><%- include('../partials/icon', { name: 'clock' }) %> Recent evaluations</div>
+  <div class="card-body">
+    <% if (recent.length === 0) { %>
+      <p class="m-0 text-sm text-slate-600">
+        Nothing yet. <a class="text-brand-600" href="/submit">Submit a prompt</a> and it will appear here.
+      </p>
+    <% } else { %>
+      <table class="data-table">
+        <thead>
+          <tr><th>Prompt</th><th>Score</th><th>Level</th><th>Evaluated</th></tr>
+        </thead>
+        <tbody>
+          <% recent.forEach((row) => { %>
+            <tr>
+              <td class="max-w-[520px] truncate">
+                <a class="font-medium text-slate-900" href="/e/<%= row.public_id %>" target="_blank" rel="noopener"><%= row.prompt_preview %></a>
+              </td>
+              <td><span class="pill <%= scorePill(row.overall.grade) %>"><%= row.overall.score %></span></td>
+              <td class="text-slate-600"><%= row.overall.tier %></td>
+              <td class="whitespace-nowrap text-slate-500"><%= row.created_at %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+      <p class="help mt-3"><a class="text-brand-600" href="/history">All <%= counts.history %> evaluations</a></p>
+    <% } %>
+  </div>
+</section>
+
+<section class="card mt-4">
+  <div class="card-head"><%- include('../partials/icon', { name: 'file' }) %> Everything you can reach</div>
+  <div class="card-body">
+    <div class="grid grid-cols-3 gap-4 max-md:grid-cols-1">
+      <%# Read from the rail's own config rather than listed again here, so a
+          link added there appears here and cannot drift out of step. %>
+      <% visibleLinks(user, counts).forEach((link) => { %>
+        <a class="btn btn-primary w-full justify-between" href="<%= link.href %>">
+          <span><%= link.label %></span>
+          <% if (link.badge) { %><span class="pill"><%= link.badge %></span><% } %>
+        </a>
+      <% }) %>
+      <% if (submissionCount > 0) { %>
+        <a class="btn btn-primary w-full justify-between" href="/submissions">
+          <span>Submissions</span>
+          <span class="pill"><%= submissionCount %></span>
+        </a>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/dashboard-close') %>

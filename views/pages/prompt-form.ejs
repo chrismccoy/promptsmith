@@ -1,0 +1,32 @@
+<%#
+  Creating or editing a saved prompt. One form, two entry points.
+%>
+<%- include('../partials/head', { title: 'Prompt', stylesheet: '/css/dashboard.css' }) %>
+<%- include('../partials/dashboard-open', {
+  active: 'prompts',
+  title: values.name ? 'Edit a prompt' : 'New prompt',
+  subtitle: 'Saved prompts are offered whenever you evaluate one.',
+}) %>
+
+<% if (error) { %>
+  <div class="notice notice-error" role="alert"><%- include('../partials/icon', { name: 'warn' }) %><span><%= error %></span></div>
+<% } %>
+
+<section class="card">
+  <div class="card-body">
+    <form method="post" action="<%= action %>">
+      <label class="field-label" for="name">Name</label>
+      <input class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" id="name" name="name" value="<%= values.name ?? '' %>" required />
+
+      <label class="field-label mt-3" for="body">Prompt</label>
+      <textarea class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm min-h-[280px] font-mono" id="body" name="body" rows="12" required><%= values.body ?? '' %></textarea>
+
+      <div class="mt-4 flex gap-2">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a class="btn btn-quiet" href="/prompts">Cancel</a>
+      </div>
+    </form>
+  </div>
+</section>
+
+<%- include('../partials/dashboard-close') %>

@@ -1,0 +1,126 @@
+<%#
+  What this account is paying for, and what it has paid.
+
+  Every figure here comes from the subscription row rather than from the pricing
+  document: the document is editable, and what somebody pays is what they agreed
+  to. The plan is read only for its name and its features.
+
+  Cancelling is not a form on this page. It happens in Stripe's own Billing
+  Portal, which is also where a card is changed, so there is one place to
+  manage a subscription rather than two that can disagree.
+%>
+<%- include('../partials/head', { title: 'Billing', stylesheet: '/css/dashboard.css' }) %>
+<%- include('../partials/dashboard-open', {
+  active: 'account',
+  title: 'Billing',
+  subtitle: subscription ? plan?.name ?? subscription.plan_id : 'No plan',
+}) %>
+
+<%- include('../partials/account-tabs', { current: 'billing', hasBilling }) %>
+
+<% if (error) { %>
+  <div class="notice notice-error" role="alert"><%- include('../partials/icon', { name: 'warn' }) %><span><%= error %></span></div>
+<% } %>
+
+<section class="card max-w-[560px]">
+  <div class="card-head"><%- include('../partials/icon', { name: 'coins' }) %> Your plan</div>
+  <div class="card-body">
+    <% if (!subscription) { %>
+      <p class="card-empty">No plan. Your credits come from an administrator or a gift code.</p>
+      <a class="btn btn-primary mt-3 no-underline" href="/pricing">See the plans</a>
+    <% } else { %>
+      <p class="text-base font-medium text-slate-900">
+        <%= plan?.name ?? subscription.plan_id %>
+        <span class="text-slate-500">
+          <%= formatPrice(subscription.cents) %> a <%= subscription.cadence %>
+        </span>
+      </p>
+      <p class="help"><%= subscription.credits %> credits each <%= subscription.cadence %>. Unused credits roll over.</p>
+
+      <%# A date in a sentence, not a timestamp: nobody cancels at a minute past
+          midnight and reading the zeroes takes longer than reading the day. The
+          payments table below keeps the full stamp, as the credit ledger does. %>
+      <% const until = subscription.current_period_end?.slice(0, 10); %>
+      <% if (subscription.cancel_at_period_end) { %>
+        <p class="help">
+          No further charges<%= until ? `. Your plan runs until ${until}` : '' %>,
+          and the credits you have already been given are yours to keep.
+        </p>
+      <% } else if (subscription.pending_plan_id) { %>
+        <%# One sentence, not two: the renewal date and the date the new plan
+            starts are the same date, and saying it twice reads as a mistake. %>
+        <p class="help">
+          Then <%= pendingPlan?.name ?? subscription.pending_plan_id %><%= until ? ` from ${until}` : '' %>.
+          Nothing changes before that, and the credits you already have stay.
+        </p>
+      <% } else if (until) { %>
+        <p class="help">Renews on <%= until %>.</p>
+      <% } %>
+
+      <% if (subscription.status !== 'active') { %>
+        <p class="help">Status: <%= subscription.status.replace(/_/g, ' ') %>.</p>
+      <% } %>
+
+      <a class="btn btn-primary mt-3 no-underline" href="/billing/portal">Manage or cancel</a>
+      <% if (canBuy) { %>
+        <%# canBuy already means "this deployment is selling", which is the same
+            condition the change routes apply, so the link and the routes cannot
+            disagree about whether there is anything to change to. %>
+        <a class="btn btn-quiet mt-3 no-underline" href="/billing/change">Change plan</a>
+      <% } %>
+      <p class="help">Changing your card and cancelling both happen on Stripe's pages.</p>
+    <% } %>
+  </div>
+</section>
+
+<% if (canBuy) { %>
+  <section class="card mt-4 max-w-[560px]">
+    <div class="card-head"><%- include('../partials/icon', { name: 'coins' }) %> Buy credits</div>
+    <div class="card-body">
+      <p class="m-0 text-sm text-slate-600">
+        <%= topUp.credits %> credits for <%= formatPrice(topUp.cents) %>. No change of plan, and they never expire.
+      </p>
+      <form method="post" action="/billing/top-up">
+        <button class="btn btn-primary mt-3" type="submit">Buy <%= topUp.credits %> credits</button>
+      </form>
+    </div>
+  </section>
+<% } %>
+
+<section class="card mt-4">
+  <div class="card-head"><%- include('../partials/icon', { name: 'clock' }) %> What you have paid</div>
+
+  <% if (payments.length === 0) { %>
+    <p class="card-empty">Nothing yet.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead>
+        <tr><th>When</th><th>What</th><th>Amount</th><th>Credits</th><th>Invoice</th><th>Refund</th></tr>
+      </thead>
+      <tbody>
+        <% payments.forEach((payment) => { %>
+          <tr>
+            <td class="whitespace-nowrap text-slate-500"><%= payment.created_at %></td>
+            <td><%= payment.kind.replace(/_/g, ' ') %></td>
+            <td><%= formatPrice(payment.cents) %></td>
+            <td><%= payment.credits %></td>
+            <td>
+              <% if (payment.stripe_invoice_id) { %>
+                <a href="/account/billing/invoice/<%= payment.id %>">Invoice</a>
+              <% } %>
+            </td>
+            <td>
+              <% if (awaiting.has(payment.id)) { %>
+                <span class="text-slate-500">Refund requested</span>
+              <% } else if (refundable(payment)) { %>
+                <a href="/account/billing/refund/<%= payment.id %>">Request a refund</a>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+
+<%- include('../partials/dashboard-close') %>

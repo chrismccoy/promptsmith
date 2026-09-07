@@ -1,0 +1,61 @@
+<%#
+  One saved prompt, and the reviews made from it.
+
+  The reviews are shown, not summarised into a trend: Revisions is what answers
+  "how has this prompt improved", and two answers to one question is worse than
+  one.
+%>
+<%- include('../partials/head', { title: 'Prompt', stylesheet: '/css/dashboard.css' }) %>
+<%- include('../partials/dashboard-open', {
+  active: 'prompts',
+  title: entry.name,
+  subtitle: reviews.length === 1 ? '1 evaluation' : `${reviews.length} evaluations`,
+}) %>
+
+<% if (locals.investigation) { %>
+  <%- include('../partials/investigation-banner', {
+    subject: investigation.subject,
+    expiresAt: investigation.expiresAt,
+  }) %>
+<% } %>
+
+<p class="mb-3.5">
+  <% if (!locals.investigation) { %>
+    <a class="btn btn-quiet" href="/prompts/<%= entry.public_id %>/edit">Edit</a>
+    <a class="btn btn-quiet" href="/prompts/<%= entry.public_id %>/delete">Delete</a>
+  <% } %>
+  <a class="btn btn-quiet" href="/prompts">Back to the library</a>
+</p>
+
+<section class="card">
+  <div class="card-head"><%- include('../partials/icon', { name: 'file' }) %> The prompt</div>
+  <div class="card-body">
+    <pre class="max-h-[340px] overflow-auto whitespace-pre-wrap rounded-lg bg-slate-50 p-3 font-mono text-[13px] text-slate-700"><%= entry.body %></pre>
+  </div>
+</section>
+
+<section class="card mt-4">
+  <div class="card-head"><%- include('../partials/icon', { name: 'clock' }) %> Reviews made from it</div>
+  <% if (reviews.length === 0) { %>
+    <p class="card-empty">None yet.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead><tr><th>Score</th><th>Level</th><th>Reviewed</th></tr></thead>
+      <tbody>
+        <% reviews.forEach((review) => { %>
+          <tr>
+            <td>
+              <a href="/e/<%= review.public_id %>">
+                <span class="pill <%= scorePill(review.grade) %>"><%= review.overall_score %></span>
+              </a>
+            </td>
+            <td class="text-slate-500"><%= review.tier %></td>
+            <td class="whitespace-nowrap text-slate-500"><%= review.created_at %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+
+<%- include('../partials/dashboard-close') %>

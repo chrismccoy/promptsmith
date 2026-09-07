@@ -1,0 +1,73 @@
+<%#
+  An account's saved prompts.
+
+  No paging and no search: a personal library is tens of entries, and the
+  listing partial is shaped around scores and dimensions so it would not be
+  reused anyway.
+%>
+<%- include('../partials/head', { title: 'Prompts', stylesheet: '/css/dashboard.css' }) %>
+<%- include('../partials/dashboard-open', {
+  active: 'prompts',
+  title: 'Prompts',
+  subtitle: entries.length === 1 ? '1 saved prompt' : `${entries.length} saved prompts`,
+}) %>
+
+<% if (locals.investigation) { %>
+  <%- include('../partials/investigation-banner', {
+    subject: investigation.subject,
+    expiresAt: investigation.expiresAt,
+  }) %>
+<% } %>
+
+<%# Nothing that writes, when this is somebody else's library: a grant opens
+    reading and the write routes refuse it, so offering the buttons would be
+    offering a door that cannot be opened. %>
+<% if (!locals.investigation) { %>
+  <p class="mb-3.5"><a class="btn btn-primary" href="/prompts/new">New prompt</a></p>
+<% } %>
+
+<section class="card">
+  <% if (entries.length === 0) { %>
+    <p class="card-empty">
+      Nothing saved yet. <a href="/prompts/new" class="text-brand-600">Save a prompt</a> and it
+      will be offered whenever you review one.
+    </p>
+  <% } else { %>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Prompt</th>
+          <th>Reviews</th>
+          <th>Updated</th>
+          <th><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% entries.forEach((entry) => { %>
+          <tr>
+            <td><a href="/prompts/<%= entry.public_id %>"><%= entry.name %></a></td>
+            <td class="max-w-[420px]">
+              <span class="block truncate text-slate-500"><%= entry.body.slice(0, 140) %></span>
+            </td>
+            <td><%= entry.review_count %></td>
+            <td class="whitespace-nowrap text-slate-500"><%= entry.updated_at %></td>
+            <td class="text-right">
+              <%# Louder than the row actions elsewhere in the dashboard, which are
+                  all btn-quiet. Delete leads to the confirmation page rather
+                  than deleting, so a misclick costs a page load. %>
+              <div class="flex items-center justify-end gap-2">
+                <% if (!locals.investigation) { %>
+                  <a class="btn btn-primary btn-sm" href="/prompts/<%= entry.public_id %>/edit">Edit</a>
+                  <a class="btn btn-danger btn-sm" href="/prompts/<%= entry.public_id %>/delete">Delete</a>
+                <% } %>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+
+<%- include('../partials/dashboard-close') %>

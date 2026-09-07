@@ -1,0 +1,104 @@
+<%#
+  How this review got here, and what moved.
+
+  Clay, not dashboard: it belongs to the review flow. Rendered only when there is a
+  chain - a lone review shows nothing, which is silence rather than an empty
+  state. Never rendered on a shared page: the chain would expose sibling prompts
+  and the owner's iteration to anyone holding one link.
+
+  Locals:
+    line          Ancestors oldest first, including this review last.
+    children      Direct revisions of this review.
+    current       This review's id, so the line can mark rather than link it.
+    truncated     True when older versions exist than the line shows.
+    comparison    From compareEvaluations, or null when this review heads its
+                  own chain and is only being shown because it has revisions.
+%>
+<%
+  /** A difference, always signed, always to one decimal. */
+  const signed = (value) => (value > 0 ? `+${value.toFixed(1)}` : value.toFixed(1));
+%>
+<section id="revisions" class="card scroll-target">
+  <div class="section-head">
+    <h2 class="text-[21px]">Revisions</h2>
+  </div>
+
+  <% if (comparison) { %>
+    <%
+      const family = {
+        better: 'fam-green',
+        worse: 'fam-coral',
+        same: 'fam-brown',
+      }[comparison.overall.direction];
+      const word = {
+        better: 'better',
+        worse: 'worse',
+        same: 'unchanged',
+      }[comparison.overall.direction];
+    %>
+    <%# The word is in the text, not only in the colour: a verdict a screen
+        reader cannot hear is not a verdict. %>
+    <p class="row-block <%= family %> mt-[14px] text-[15px] text-ink">
+      <%= comparison.overall.from.toFixed(1) %> → <%= comparison.overall.to.toFixed(1) %>,
+      <strong><%= signed(comparison.overall.delta) %> <%= word %></strong>
+      than the version before.
+    </p>
+
+    <%
+      // Unchanged dimensions, and dimensions scored in neither version, stay
+      // quiet - the interesting rows are the ones that moved.
+      const moved = comparison.dimensions.filter(
+        (dimension) => dimension.movement !== 'same' && dimension.movement !== 'never-scored',
+      );
+    %>
+    <% if (moved.length > 0) { %>
+      <ul class="mt-[14px] list-none p-0">
+        <% moved.forEach((dimension) => { %>
+          <li class="flex items-baseline justify-between border-b border-line py-[6px] text-[14px]">
+            <span class="text-ink"><%= dimension.name %></span>
+            <span class="text-ink2">
+              <% if (dimension.movement === 'now-scored') { %>
+                now scored, at <%= dimension.to.toFixed(1) %>
+              <% } else if (dimension.movement === 'no-longer-scored') { %>
+                no longer scored
+              <% } else { %>
+                <%= dimension.from.toFixed(1) %> → <%= dimension.to.toFixed(1) %>
+                (<%= signed(dimension.delta) %>)
+              <% } %>
+            </span>
+          </li>
+        <% }) %>
+      </ul>
+    <% } else { %>
+      <p class="mt-[14px] text-[14px] text-ink2">No dimension changed its score.</p>
+    <% } %>
+  <% } %>
+
+  <% if (locals.truncated) { %>
+    <p class="mt-[14px] text-[14px] text-ink2">Older versions exist; only the most recent are listed.</p>
+  <% } %>
+  <ol class="mt-[16px] list-none p-0">
+    <% line.forEach((version, index) => { %>
+      <li class="flex items-baseline gap-[10px] border-b border-line py-[5px] text-[14px]">
+        <span class="text-ink2">v<%= index + 1 %></span>
+        <% if (version.id === current) { %>
+          <span class="font-medium text-ink">this one</span>
+        <% } else if (version.deleted_at) { %>
+          <%# Not a link: a trashed review's permalink answers 404, and offering
+              a broken door is worse than saying it is gone. %>
+          <span class="text-ink2">deleted</span>
+        <% } else { %>
+          <a href="/e/<%= version.public_id %>">open</a>
+        <% } %>
+        <span class="ml-auto text-ink2"><%= version.overall_score.toFixed(1) %></span>
+      </li>
+    <% }) %>
+  </ol>
+
+  <% if (children.length > 0) { %>
+    <p class="mt-[14px] text-[14px] text-ink2">
+      Revised <%= children.length === 1 ? 'once' : `${children.length} times` %> from here:
+      <% children.forEach((child, index) => { %><%= index > 0 ? ', ' : '' %><a href="/e/<%= child.public_id %>"><%= child.overall_score.toFixed(1) %></a><% }) %>
+    </p>
+  <% } %>
+</section>

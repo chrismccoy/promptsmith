@@ -1,0 +1,145 @@
+<%#
+  One account, and everything an administrator does to it.
+
+  The list page used to carry these controls in every row: two number fields and
+  five buttons per account, which was cramped at three accounts and unreadable
+  at thirty. The list now lists, and acting on one account happens here, where
+  there is room to say what each control does.
+%>
+<%- include('../partials/head', { title: person.email, stylesheet: '/css/dashboard.css' }) %>
+<%- include('../partials/dashboard-open', {
+  active: 'people',
+  title: person.email,
+  subtitle: `${person.role === 'admin' ? 'Administrator' : 'User'} · registered ${person.created_at}`,
+}) %>
+
+<% if (error) { %>
+  <div class="notice notice-error"><%- include('../partials/icon', { name: 'warn' }) %><span><%= error %></span></div>
+<% } %>
+
+<p class="mb-3"><a class="text-sm text-slate-500 hover:text-slate-700" href="/admin/users">← All users</a></p>
+
+<div class="grid gap-4 lg:grid-cols-2">
+  <section class="card">
+    <div class="card-head"><%- include('../partials/icon', { name: 'coins' }) %> Credits</div>
+    <div class="card-body">
+      <dl class="grid grid-cols-4 gap-3 text-center">
+        <div><dt class="field-label">Balance</dt><dd class="m-0 text-xl font-semibold tabular-nums text-slate-900"><%= person.balance %></dd></div>
+        <div><dt class="field-label">Granted</dt><dd class="m-0 text-xl tabular-nums text-slate-500"><%= person.granted %></dd></div>
+        <div><dt class="field-label">Used</dt><dd class="m-0 text-xl tabular-nums text-slate-500"><%= person.used %></dd></div>
+        <div><dt class="field-label">Submitted</dt><dd class="m-0 text-xl tabular-nums text-slate-500" title="<%= person.tokens %> tokens"><%= person.submitted %></dd></div>
+      </dl>
+
+      <form method="post" action="/admin/users/<%= person.id %>/credits" class="mt-4 flex flex-wrap items-end gap-2">
+        <div>
+          <label class="field-label" for="grant">Add credits</label>
+          <input class="w-[110px] rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                 type="number" min="1" step="1" name="amount" id="grant" placeholder="10" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Grant</button>
+      </form>
+
+      <%# A target, not a change: typing the balance you want is far harder to
+          get wrong than typing the difference. %>
+      <form method="post" action="/admin/users/<%= person.id %>/balance" class="mt-3 flex flex-wrap items-end gap-2 border-t border-slate-100 pt-3.5">
+        <div>
+          <label class="field-label" for="set-balance">Set balance to</label>
+          <input class="w-[110px] rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                 type="number" min="0" step="1" name="target" id="set-balance"
+                 value="<%= person.balance %>" required />
+        </div>
+        <button type="submit" class="btn btn-quiet">Set</button>
+      </form>
+      <form method="post" action="/admin/users/<%= person.id %>/balance" class="mt-2">
+        <input type="hidden" name="target" value="0" />
+        <input type="hidden" name="note" value="zeroed by an administrator" />
+        <button type="submit" class="btn btn-quiet btn-sm">Zero the balance</button>
+      </form>
+      <p class="help mt-2">Setting a balance writes the difference to the ledger, so the history stays readable.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><%- include('../partials/icon', { name: 'file' }) %> Activity</div>
+    <div class="card-body">
+      <dl class="grid grid-cols-2 gap-y-2.5 text-sm">
+        <dt class="text-slate-500">Stored evaluations</dt>
+        <dd class="m-0 text-right tabular-nums text-slate-900">
+          <%= person.stored %><% if (person.trashed) { %><span class="text-slate-400"> +<%= person.trashed %> trashed</span><% } %>
+        </dd>
+        <dt class="text-slate-500">Prompts in library</dt>
+        <dd class="m-0 text-right tabular-nums text-slate-900"><%= person.promptCount %></dd>
+        <%# Never scored is not a score of zero, so it reads as a dash. %>
+        <dt class="text-slate-500">Average score</dt>
+        <dd class="m-0 text-right tabular-nums text-slate-900"><%= person.averageScore ?? '-' %></dd>
+        <dt class="text-slate-500">Last active</dt>
+        <dd class="m-0 text-right text-slate-900"><%= person.lastAt ?? '-' %></dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><%- include('../partials/icon', { name: 'users' }) %> Password</div>
+    <div class="card-body">
+      <% if (person.link) { %>
+        <p class="m-0 mb-2">
+          <span class="pill pill-amber"><%= person.outstanding === 'invite' ? 'Invited' : 'Reset sent' %></span>
+        </p>
+        <label class="field-label" for="link">Their link, still unused</label>
+        <input class="w-full rounded-lg border border-slate-200 px-3 py-1.5 font-mono text-[12px] text-slate-500"
+               id="link" readonly value="<%= publicUrl %>/set-password/<%= person.link %>" />
+        <p class="help mt-2">Issuing another link cancels this one.</p>
+      <% } else { %>
+        <p class="help m-0">No link is outstanding. This account signs in with a password it chose itself.</p>
+      <% } %>
+      <form method="post" action="/admin/users/<%= person.id %>/reset" class="mt-3">
+        <button type="submit" class="btn btn-primary">Send a reset link</button>
+      </form>
+      <p class="help mt-2">No password is typed here: the link lets them choose their own, of at least <%= minPassword %> characters.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><%- include('../partials/icon', { name: 'users' }) %> Investigate</div>
+    <div class="card-body">
+      <form method="post" action="/admin/users/<%= person.id %>/investigate">
+        <label class="field-label" for="category">Reason</label>
+        <select class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" id="category" name="category" required>
+          <option value="">Choose one…</option>
+          <% categories.forEach((category) => { %>
+            <option value="<%= category %>"><%= category %></option>
+          <% }) %>
+        </select>
+
+        <label class="field-label mt-3" for="note">Note</label>
+        <textarea class="h-20 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  id="note" name="note" required
+                  placeholder="What prompted this, in enough detail to be worth reading later"></textarea>
+
+        <p class="help mt-2">
+          Opens their prompt library and submissions to you, read-only, for 24
+          hours. The note is your record and they never see it; they are told the
+          reason above, on their own account page, once the window closes.
+        </p>
+        <p class="m-0 mt-3"><button type="submit" class="btn btn-primary">Open an investigation</button></p>
+      </form>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><%- include('../partials/icon', { name: 'warn' }) %> Delete</div>
+    <div class="card-body">
+      <% if (person.role === 'admin' && adminCount <= 1) { %>
+        <p class="help m-0">This is the last administrator. Deleting it would lock everyone out, so it cannot be deleted.</p>
+      <% } else { %>
+        <p class="m-0 mb-3 text-sm text-slate-600">
+          Removes the account, every review it owns including its trash, its prompt
+          library and its ledger history. Nothing here can be recovered.
+        </p>
+        <a class="btn btn-danger" href="/admin/users/<%= person.id %>/delete">Delete this account</a>
+      <% } %>
+    </div>
+  </section>
+</div>
+
+<%- include('../partials/dashboard-close') %>

@@ -1,0 +1,39 @@
+<%#
+  The pages whose words are stored rather than shipped.
+
+  One row per content key. The list exists so that the second editable page is a
+  row here rather than a new link in the rail.
+%>
+<%- include('../partials/head', { title: 'Page content', stylesheet: '/css/dashboard.css' }) %>
+<%- include('../partials/dashboard-open', {
+  active: 'content',
+  title: 'Page content',
+  subtitle: 'What the public pages say, and every version they have said it in.',
+}) %>
+
+<section class="card">
+  <table class="data-table">
+    <thead>
+      <tr><th>Page</th><th>Versions kept</th><th></th></tr>
+    </thead>
+    <tbody>
+      <% pages.forEach((page) => { %>
+        <tr>
+          <td class="font-medium text-slate-900"><%= page.name %></td>
+          <td class="text-slate-500"><%= page.revisions %></td>
+          <td class="text-right">
+            <a class="btn btn-primary btn-sm" href="/admin/content/<%= page.key %>">Edit</a>
+            <a class="btn btn-primary btn-sm" href="/admin/content/<%= page.key %>/history">History</a>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</section>
+
+<p class="help mt-3">
+  Every change is kept. Each page's history shows what it said, when it changed
+  and who changed it, and a saved version can be brought back at any time.
+</p>
+
+<%- include('../partials/dashboard-close') %>

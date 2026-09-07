@@ -1,0 +1,130 @@
+<%#
+  The app shell: sidebar, brand, section navigation, score card and the account
+  block, then the opening of the main column. Pages include this, their own
+  content, then shell-close.
+
+  The nav and score card are filled in by the client modules; the server only
+  provides the containers.
+
+  Only the review flow reaches this shell - the submit page, a result, and a
+  shared result. Everything else moved to the dashboard, so `section` is only ever
+  'review' or 'shared'.
+%>
+  <body class="m-0 p-[26px] max-sm:p-[14px]">
+    <div class="shell mx-auto flex max-w-[1180px] items-stretch gap-[20px] p-[20px] max-lg:flex-col">
+      <aside class="sticky top-[26px] flex w-[238px] flex-none flex-col gap-[10px] self-start max-lg:static max-lg:w-auto">
+        <a href="/" class="flex items-center gap-[10px] px-[6px] pt-[4px] pb-[10px] no-underline">
+          <span
+            class="grid h-[40px] w-[40px] place-items-center rounded-[14px]"
+            style="
+              background: linear-gradient(180deg, var(--color-purple-light), var(--color-purple-dark));
+              box-shadow: 0 5px 0 var(--color-purple-edge), inset 0 3px 0 rgba(255, 255, 255, 0.45);
+            "
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 24 24" class="h-[22px] w-[22px] fill-white drop-shadow-[0_2px_0_rgba(0,0,0,.2)]">
+              <path d="M5 4h9l5 5v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm8 1.8V9h3.2L13 5.8ZM7.5 12h9v1.9h-9V12Zm0 3.6h6.4v1.9H7.5v-1.9Z" />
+            </svg>
+          </span>
+          <span class="font-display text-[24px] font-extrabold tracking-[-.01em] text-ink">Promptsmith</span>
+        </a>
+
+<% if (locals.user) { %>
+        <nav class="flex flex-col gap-[8px] max-lg:flex-row max-lg:flex-wrap" aria-label="Pages">
+          <a class="nav-item" href="/review" <%- section === 'review' ? 'aria-current="page"' : '' %>>
+            <svg viewBox="0 0 24 24"><path d="M5 4h9l5 5v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm8 1.8V9h3.2L13 5.8Z" /></svg>
+            Evaluate a prompt
+          </a>
+          <a class="nav-item" href="/review/history">
+            <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7v3l4-4-4-4v2Zm-1 4v6l5 3 1-1.7-4-2.3V7h-2Z" /></svg>
+            History
+          </a>
+          <%# Always offered from here, matching the dashboard rail: someone asking
+              where a deleted review went is looking for exactly this link. %>
+          <% if (locals.user) { %>
+            <a class="nav-item" href="/trash">
+              <svg viewBox="0 0 24 24"><path d="M9 3h6l1 1.5h4V7H4V4.5h4L9 3ZM5.5 8.5h13L17.6 21H6.4L5.5 8.5Zm4 2.5v7.5h1.8V11H9.5Zm3.2 0v7.5h1.8V11h-1.8Z" /></svg>
+              Trash
+            </a>
+          <% } %>
+
+          <%# Everyone signed in has a dashboard of their own, and it is the same
+              page for an administrator: the site's overview is a link on it. %>
+          <a class="nav-item" href="/dashboard">
+              <svg viewBox="0 0 24 24"><path d="M12 2 3 6v6c0 5 3.8 9.2 9 10 5.2-.8 9-5 9-10V6l-9-4Zm0 5.5A2.5 2.5 0 1 1 9.5 10 2.5 2.5 0 0 1 12 7.5Zm0 6c2.3 0 4.5 1.2 4.5 2.6V17h-9v-.9c0-1.4 2.2-2.6 4.5-2.6Z" /></svg>
+              Dashboard
+            </a>
+        </nav>
+<% } %>
+
+<% if (section === 'review') { %>
+        <nav class="flex flex-col gap-[8px] max-lg:flex-row max-lg:flex-wrap" id="nav" aria-label="Sections"></nav>
+<% } %>
+
+<% if (section === 'review' || section === 'shared') { %>
+        <%# The four data-rail-* attributes are how a clay page with no editor
+            hands this card something to show. The editor pages render this same
+            partial and pass none of them, which is why each is read through
+            `locals`. %>
+        <div class="card fam-purple mt-[10px] px-[16px] pt-[18px] pb-[16px] text-center" id="score-card"
+             data-rail-score="<%= locals.railScore ?? '' %>"
+             data-rail-grade="<%= locals.railGrade ?? '' %>"
+             data-rail-tier="<%= locals.railTier ?? '' %>"
+             data-rail-count="<%= locals.railCount ?? 0 %>">
+          <p class="m-0 text-[15px] text-ink2">Prompt score</p>
+          <p class="score-figure" id="score-figure">-</p>
+          <p class="score-word" id="score-word" hidden></p>
+
+          <svg viewBox="0 0 200 116" class="mt-[6px] w-full" id="gauge" role="img" aria-label="No score yet">
+            <g id="gauge-arcs"></g>
+            <g id="gauge-needle" hidden>
+              <g id="gauge-needle-rotate">
+                <rect x="96" y="38" width="8" height="64" rx="4" fill="#573114" opacity=".25" transform="translate(0,6)" />
+                <rect x="96" y="38" width="8" height="64" rx="4" fill="#2E2823" />
+              </g>
+            </g>
+            <circle cx="100" cy="100" r="13" fill="#FDFBF7" stroke="#E4DCCC" stroke-width="5" />
+          </svg>
+
+          <p class="m-0 mt-[6px] text-[13.5px] text-ink" id="score-note">
+            Your score lands here, about a minute after you send a prompt.
+          </p>
+        </div>
+<% } %>
+
+<% if (locals.user) { %>
+        <div class="row-well mt-[10px] flex items-center gap-[10px]">
+          <span class="min-w-0 flex-1 truncate text-[13px] text-ink2"><%= user.email %></span>
+          <%# fam-purple: a balance is a count, not a verdict (DESIGN.md section 2). %>
+          <a href="/redeem" class="no-underline" title="Credits remaining - redeem a gift code">
+            <span class="chip chip-small fam-purple" id="credit-balance"><%= credits %></span>
+          </a>
+        </div>
+        <form method="post" action="/logout" class="mt-[8px]">
+          <button type="submit" class="btn-quiet btn-small press w-full">Sign out</button>
+        </form>
+<% } %>
+      </aside>
+      <main class="flex min-w-0 flex-1 flex-col gap-[20px]">
+<%- include('maintenance-banner', { user }) %>
+        <div class="flex flex-wrap items-center gap-[12px]">
+          <div>
+            <h1 class="text-[38px] leading-[1.1] tracking-[-.015em] max-xs:text-[30px]" id="page-title"><%= locals.title ?? 'Evaluate a prompt' %></h1>
+            <p class="m-0 text-[14.5px] text-ink2" id="page-sub"><%= locals.subtitle ?? 'Paste it, drop a file, or upload one.' %></p>
+          </div>
+          <div class="ml-auto flex flex-wrap items-center gap-[10px]">
+            <%# The public pages, from inside the application. The rail carries
+                the account's own work; these are the pages that answer a
+                question about the product, and being signed in is no reason to
+                have to leave to find them. %>
+            <nav class="flex flex-wrap items-center gap-[6px]" aria-label="More">
+              <a class="page-pill" href="/pricing">Pricing</a>
+              <a class="page-pill" href="/help">Help</a>
+              <a class="page-pill" href="/questions">Questions</a>
+              <a class="page-pill" href="/contact">Contact</a>
+            </nav>
+            <% if (section === 'review') { %>
+              <button type="button" class="btn-quiet" id="new-evaluation-btn" hidden>Evaluate another prompt</button>
+            <% } %>
+          </div>
+        </div>

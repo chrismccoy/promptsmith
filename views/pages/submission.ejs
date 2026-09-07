@@ -1,0 +1,67 @@
+<%#
+  One submission, for its whole life.
+
+  Three renderings of one card at one URL. While the work is outstanding the page
+  asks for itself again - see `headExtra`, set by the route and absent once there
+  is nothing left to wait for.
+%>
+<%- include('../partials/head', {
+  title: 'Submission',
+  stylesheet: '/css/dashboard.css',
+  headExtra,
+}) %>
+<%- include('../partials/dashboard-open', {
+  active: 'submit',
+  title: 'Your submission',
+  subtitle: `Submitted ${row.created_at}`,
+}) %>
+
+<% if (locals.investigation) { %>
+  <%- include('../partials/investigation-banner', {
+    subject: investigation.subject,
+    expiresAt: investigation.expiresAt,
+  }) %>
+<% } %>
+
+<p class="mb-3"><a class="text-sm text-slate-500 hover:text-slate-700" href="/submissions">← All submissions</a></p>
+
+<section class="card max-w-[720px]">
+  <div class="card-head">
+    <%- include('../partials/icon', { name: outstanding ? 'clock' : (row.state === 'done' ? 'file' : 'warn') }) %>
+    <% if (outstanding) { %>Evaluating…<% } else if (row.state === 'done') { %>Done<% } else { %>Not evaluated<% } %>
+  </div>
+  <div class="card-body">
+    <% if (outstanding) { %>
+      <p class="m-0 text-sm text-slate-600">
+        This usually takes about a minute. The page updates itself, and it is
+        safe to close - the work carries on without it, and this link will still
+        be here.
+      </p>
+    <% } else if (row.state === 'done') { %>
+      <p class="m-0 mb-3 text-sm text-slate-600">Your prompt has been evaluated.</p>
+      <p class="m-0"><a class="btn btn-primary" href="/e/<%= row.evaluation_public_id %>">Open the review</a></p>
+      <label class="field-label mt-3.5" for="permalink">Its permanent link</label>
+      <input class="w-full rounded-lg border border-slate-200 px-3 py-1.5 font-mono text-[12px] text-slate-500"
+             id="permalink" readonly value="/e/<%= row.evaluation_public_id %>" />
+    <% } else { %>
+      <div class="notice notice-error">
+        <%- include('../partials/icon', { name: 'warn' }) %>
+        <span>
+          <%= row.failure === 'interrupted'
+              ? 'The server restarted while this was being evaluated.'
+              : row.failure %>
+        </span>
+      </div>
+      <p class="m-0 mt-3 text-sm text-slate-600">
+        The credit has been returned to your balance.
+      </p>
+      <p class="m-0 mt-3"><a class="btn btn-primary" href="/submit">Try again</a></p>
+    <% } %>
+
+    <label class="field-label mt-4" for="submitted">What was submitted</label>
+    <p class="m-0 whitespace-pre-wrap rounded-lg bg-slate-50 p-3 font-mono text-[12.5px] text-slate-700"
+       id="submitted"><%= row.prompt %></p>
+  </div>
+</section>
+
+<%- include('../partials/dashboard-close') %>

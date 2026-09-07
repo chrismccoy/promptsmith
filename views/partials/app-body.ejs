@@ -1,0 +1,282 @@
+<%#
+  The four states the client switches between: the intake form, the progress
+  card, the failure card and the results.
+
+  Shared by the submit page and the result page rather than duplicated: app.js
+  resolves every id once at load, so a page that carries only some of them
+  breaks at load rather than at first interaction.
+%>
+        <div id="input-state" class="flex flex-col gap-[20px]">
+          <section id="intake" class="card scroll-target">
+            <div class="section-head">
+              <h2 class="text-[21px]">Your prompt</h2>
+              <div class="ml-auto flex items-center gap-[9px]">
+                <button type="button" class="btn-quiet btn-small" id="upload-btn">Upload file</button>
+                <%# Beside "Load example", which already does this job for a
+                    built-in sample. Absent entirely when nothing is saved: an
+                    empty select is worse than no select. Guarded on locals
+                    because the result and shared pages include this partial and
+                    pass none. %>
+                <% if (locals.saved && saved.length > 0) { %>
+                  <label class="sr-only" for="saved-prompts">Load a saved prompt</label>
+                  <select class="btn-quiet btn-small" id="saved-prompts">
+                    <option value="">Load a saved prompt…</option>
+                    <% saved.forEach((entry) => { %>
+                      <option value="<%= entry.public_id %>"><%= entry.name %></option>
+                    <% }) %>
+                  </select>
+                <% } %>
+                <button type="button" class="btn-quiet btn-small" id="sample-btn">Load example</button>
+                <button type="button" class="btn-quiet btn-small" id="clear-btn" hidden>Clear</button>
+              </div>
+            </div>
+
+            <form id="analyze-form">
+              <label class="sr-only" for="prompt-input">Prompt to evaluate</label>
+              <textarea
+                id="prompt-input"
+                name="prompt"
+                class="well-field mt-[14px] min-h-[280px]"
+                rows="12"
+                spellcheck="false"
+                placeholder="You are a senior support agent. When a customer writes in…"
+              ><%# Two ways the editor arrives filled: revising an existing review, or
+                    carrying a prompt somebody pasted on the front page before they
+                    had an account. A revision wins, because it is the more specific
+                    intent. %><%= locals.revising ? locals.revising.prompt : (locals.prefill ?? '') %></textarea>
+
+              <%# The review this submission revises, for the client to send back.
+                  Absent on every page that is not revising, which is how the
+                  client tells an ordinary evaluation from a revision. %>
+              <% if (locals.revising) { %>
+                <script type="application/json" id="revising"><%- JSON.stringify({ publicId: revising.publicId }) %></script>
+              <% } %>
+
+              <input
+                type="file"
+                id="file-input"
+                hidden
+                accept=".txt,.md,.markdown,.mdx,.prompt,.text,.json,.yaml,.yml,.toml,.xml,.csv,.log,.tpl,.jinja,.j2,text/*"
+              />
+
+              <div class="row-well mt-[12px] flex items-center gap-[10px]" id="file-chip" hidden>
+                <span class="icon-tile fam-purple h-[32px] w-[32px] rounded-[11px]" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" class="h-[17px] w-[17px]"><path d="M11.5 2.5H5.5v15h9V5.5l-3-3Zm0 0v3h3" /></svg>
+                </span>
+                <span class="min-w-0 truncate text-[13.5px] text-ink" id="file-name"></span>
+                <span class="text-[13.5px] text-muted" id="file-size"></span>
+                <button type="button" class="btn-quiet btn-small ml-auto" id="file-clear">Clear</button>
+              </div>
+
+              <p class="row-block fam-coral mt-[12px] text-[13.5px] text-ink" id="upload-error" hidden role="alert"></p>
+
+              <div class="mt-[14px] flex flex-wrap items-center gap-[12px]">
+                <span class="text-[13.5px] text-ink"
+                  ><span id="char-count">0</span> of <span id="char-limit">…</span> characters</span
+                >
+                <% if (credits > 0) { %>
+                  <span class="text-[13.5px] text-muted max-sm:hidden">Read as inert data - never run, never followed.</span>
+                <% } else { %>
+                  <span class="text-[13.5px] text-ink">
+                    You are out of credits. <a href="/redeem">Redeem a gift code</a> or ask an
+                    administrator to add more.
+                  </span>
+                <% } %>
+                <button type="submit" class="btn ml-auto" id="analyze-btn" <%= credits > 0 ? '' : 'disabled' %>>Evaluate this prompt</button>
+              </div>
+            </form>
+          </section>
+
+          <section id="measured" class="card scroll-target">
+            <div class="section-head">
+              <h2 class="text-[21px]">What gets scored</h2>
+              <span class="section-note">Eight dimensions, 1-10 each</span>
+            </div>
+            <div class="mt-[16px] grid grid-cols-2 gap-[16px] max-xs:grid-cols-1" id="dimension-cards"></div>
+          </section>
+
+          <section id="levels" class="card scroll-target">
+            <div class="section-head">
+              <h2 class="text-[21px]">How the levels work</h2>
+              <span class="section-note">You reach the highest level you fully clear</span>
+            </div>
+            <div class="mt-[16px] grid grid-cols-2 gap-[16px] max-xs:grid-cols-1" id="levels-list"></div>
+          </section>
+
+          <section id="returns" class="banner scroll-target">
+            <div class="flex items-center gap-[10px]">
+              <span class="banner-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" class="h-[23px] w-[23px] fill-purple-edge">
+                  <path d="M6 3h9l4 4v14H6V3Zm8 1.6V8h3.4L14 4.6ZM8.4 11h7.2v1.8H8.4V11Zm0 3.6h5.2v1.8H8.4v-1.8Z" />
+                </svg>
+              </span>
+              <h2 class="text-[21px] text-white">What comes back</h2>
+            </div>
+
+            <div class="mt-[16px] grid grid-cols-3 gap-[14px] max-sm:grid-cols-1">
+              <div class="banner-panel">
+                <p class="m-0 font-display text-[16px] font-extrabold text-ink">A score and a level</p>
+                <p class="m-0 mt-[5px] text-[13.5px] text-ink2">One number out of ten, a letter grade, and the level it reached.</p>
+              </div>
+              <div class="banner-panel">
+                <p class="m-0 font-display text-[16px] font-extrabold text-ink">Evidence, not opinions</p>
+                <p class="m-0 mt-[5px] text-[13.5px] text-ink2">Every mark quotes the line of your prompt that earned it.</p>
+              </div>
+              <div class="banner-panel">
+                <p class="m-0 font-display text-[16px] font-extrabold text-ink">One edit to make first</p>
+                <p class="m-0 mt-[5px] text-[13.5px] text-ink2">The single change that moves the score most, written out before and after.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div id="loading-state" hidden>
+          <section class="card">
+            <div class="section-head">
+              <h2 class="text-[21px]">Evaluating your prompt</h2>
+              <span class="section-note" id="elapsed">0s</span>
+            </div>
+            <p class="thinking m-0 mt-[8px] text-[15px] text-ink2" id="loading-step" aria-live="polite">
+              Reading structure and sections
+            </p>
+            <div class="mt-[16px]">
+              <span class="loading-track"><span class="loading-fill"></span></span>
+            </div>
+            <p class="m-0 mt-[14px] text-[13.5px] text-muted">
+              Your results appear here as soon as the review finishes.
+            </p>
+          </section>
+        </div>
+
+        <div id="error-state" hidden>
+          <section class="card">
+            <div class="row-block fam-coral flex items-start gap-[12px]">
+              <span class="icon-tile fam-coral" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 3.4 22 20H2L12 3.4Zm-1.2 5.4v5.4h2.4V8.8h-2.4Zm0 6.8v2.3h2.4v-2.3h-2.4Z" /></svg>
+              </span>
+              <span class="min-w-0">
+                <span class="block font-display text-[17px] font-extrabold text-coral-edge">That evaluation did not finish</span>
+                <span class="mt-[3px] block text-[14px] text-ink2" id="error-message">
+                  Something went wrong while evaluating your prompt. Please try again.
+                </span>
+              </span>
+            </div>
+            <p class="m-0 mt-[16px]">
+              <button type="button" class="btn" id="error-back-btn">Back to the editor</button>
+            </p>
+          </section>
+        </div>
+
+        <div id="results-state" hidden class="flex flex-col gap-[20px]">
+          <section class="grid grid-cols-4 gap-[18px] max-lg:grid-cols-2 max-xs:grid-cols-1" id="metrics"></section>
+
+          <section id="dimensions" class="card scroll-target">
+            <div class="section-head">
+              <h2 class="text-[21px]">Dimension scores</h2>
+              <span class="section-note">Eight dimensions, 1-10</span>
+            </div>
+            <div class="mt-[16px] overflow-x-auto">
+              <svg viewBox="0 0 700 268" class="w-full min-w-[480px]" id="chart" role="img" aria-label="Dimension scores"></svg>
+            </div>
+            <div class="mt-[12px] flex flex-wrap items-center gap-[16px]" id="chart-legend"></div>
+          </section>
+
+          <section id="per-dimension" class="card scroll-target">
+            <h2 class="text-[21px]">What each dimension earned</h2>
+            <div class="mt-[14px] flex flex-col gap-[13px]" id="dimension-rows"></div>
+          </section>
+
+          <section id="structural" class="card scroll-target">
+            <h2 class="text-[21px]">Structural risks</h2>
+            <p class="m-0 mt-[2px] text-[13.5px] text-ink2" id="structural-sub"></p>
+            <div class="mt-[14px] grid grid-cols-2 gap-[13px] max-sm:grid-cols-1" id="structural-risks"></div>
+          </section>
+
+          <section id="findings" class="grid grid-cols-2 gap-[20px] scroll-target max-lg:grid-cols-1">
+            <div class="card">
+              <div class="section-head">
+                <h2 class="text-[21px]">What holds up</h2>
+                <span class="section-note" id="strengths-count"></span>
+              </div>
+              <div class="mt-[14px] flex flex-col gap-[13px]" id="strengths-list"></div>
+            </div>
+            <div class="card">
+              <div class="section-head">
+                <h2 class="text-[21px]">What breaks</h2>
+                <span class="section-note" id="risks-count"></span>
+              </div>
+              <div class="mt-[14px] flex flex-col gap-[13px]" id="risks-list"></div>
+            </div>
+          </section>
+
+          <section id="notes-card" class="card scroll-target">
+            <div class="section-head">
+              <h2 class="text-[21px]">Notes on each dimension</h2>
+              <button type="button" class="btn-quiet btn-small ml-auto" id="toggle-all-btn">Open all</button>
+            </div>
+            <div class="mt-[14px] flex flex-col gap-[10px]" id="notes-list"></div>
+          </section>
+
+          <section id="fix" class="banner scroll-target">
+            <div class="flex items-center gap-[10px]">
+              <span class="banner-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" class="h-[23px] w-[23px] fill-purple-edge">
+                  <path d="M12 2.6a7 7 0 0 0-4 12.8V18h8v-2.6a7 7 0 0 0-4-12.8ZM9 19.4h6V21H9v-1.6Z" />
+                </svg>
+              </span>
+              <h2 class="text-[21px] text-white" id="fix-label"></h2>
+            </div>
+            <p class="m-0 mt-[10px] text-[14.5px] text-white/90" id="fix-edit"></p>
+            <div class="mt-[16px] grid grid-cols-2 gap-[14px] max-sm:grid-cols-1" id="fix-diff"></div>
+          </section>
+
+          <details class="card scroll-target note-item" id="source-card">
+            <summary>
+              <span class="font-display text-[17px] font-extrabold text-ink">The prompt you sent</span>
+              <span class="marker ml-auto text-[18px] font-extrabold text-muted">+</span>
+            </summary>
+            <pre
+              class="well-field mt-[14px] max-h-[340px] overflow-auto whitespace-pre-wrap text-[13px] leading-[1.65]"
+              id="analyzed-prompt"
+            ></pre>
+          </details>
+
+          <% if (locals.canShare) { %>
+          <section id="share-card" class="card scroll-target">
+            <div class="section-head">
+              <h2 class="text-[21px]">Share or save this</h2>
+            </div>
+
+            <%# fam-amber: a caution about what you are about to do, not a verdict. %>
+            <p class="row-block fam-amber mt-[14px] text-[13.5px] text-ink">
+              A share link works for anyone who has it, with no sign-in - and the page
+              shows your prompt as well as its score. Share it only where you would
+              share the prompt itself.
+            </p>
+
+            <div class="mt-[16px] flex flex-wrap items-center gap-[10px]">
+              <button type="button" class="btn press" id="share-btn">Create a share link</button>
+              <button type="button" class="btn-quiet press" id="unshare-btn" hidden>Revoke the link</button>
+              <a class="btn-quiet press" id="download-json" href="#" download>Download JSON</a>
+              <a class="btn-quiet press" id="download-md" href="#" download>Download Markdown</a>
+              <%# Inside canShare, which already means "this is your own review" -
+                  the same condition as being allowed to chain onto it. %>
+              <a class="btn-quiet press" id="revise-btn" href="/review">Revise this</a>
+              <button type="button" class="btn-quiet press" id="print-btn">Print</button>
+              <%# A form, not a link: it changes something. Reversible, so no
+                  confirmation - it goes to the trash, not away. %>
+              <form method="post" action="#" id="delete-form" class="ml-auto">
+                <button type="submit" class="btn-quiet press" id="delete-btn">Delete</button>
+              </form>
+            </div>
+
+            <div class="row-well mt-[14px] flex items-center gap-[10px]" id="share-link-row" hidden>
+              <label class="sr-only" for="share-link">Share link</label>
+              <input class="field flex-1" id="share-link" readonly />
+              <button type="button" class="btn-quiet btn-small press" id="copy-link-btn">Copy</button>
+            </div>
+
+            <p class="mt-[10px] text-[13.5px] text-coral-edge" id="share-error" hidden role="alert"></p>
+          </section>
+          <% } %>
+        </div>

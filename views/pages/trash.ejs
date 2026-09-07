@@ -1,0 +1,29 @@
+<%#
+  What has been deleted, and the way back.
+
+  Nothing here is removed on its own - the trash has no age limit and is never
+  swept. It empties when someone empties it.
+%>
+<%- include('../partials/head', { title: 'Trash', stylesheet: '/css/dashboard.css' }) %>
+<%- include('../partials/dashboard-open', {
+  active: 'trash',
+  title: 'Trash',
+  subtitle: total === 1 ? '1 deleted evaluation' : `${total} deleted evaluations`,
+}) %>
+
+<%- include('../partials/search-form', { path: '/trash', criteria, grades, tiers }) %>
+
+<%- include('../partials/listing', {
+  path: '/trash',
+  label: 'Trash pages',
+  columns: ['Deleted'],
+  rowPartial: './row-trash',
+  emptyMessage:
+    'Nothing deleted. Anything you delete waits here until you restore it or remove it for good.',
+  noMatchMessage:
+    'No deleted evaluations match that search. <a href="/trash" class="text-brand-600">Clear the search</a>.',
+  footnote:
+    'Restoring brings an evaluation back, but not any share link it had. A revoked link never works again - share it again to get a new one.',
+}) %>
+
+<%- include('../partials/dashboard-close') %>

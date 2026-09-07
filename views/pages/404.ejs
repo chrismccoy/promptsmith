@@ -1,0 +1,35 @@
+<%#
+  Not found. The app has no client-side routing, so an unknown path is genuinely
+  missing rather than a route the client will resolve.
+
+  The card carries its own padding rather than leaning on .card's 20px: a clay
+  button draws a 6px extruded edge *below* its box, so a button as the last
+  element in a card needs that much more room beneath it than a paragraph would.
+%>
+<%- include('../partials/head', { title: 'Not found' }) %>
+<%- include('../partials/page-open', { user: locals.user ?? null, active: '' }) %>
+
+<div class="mx-auto w-full max-w-[460px] py-6">
+
+<div class="card px-7 pb-9 pt-8 text-center">
+  <span class="orb fam-coral mx-auto mb-5"><%- include('../partials/icon', { name: 'warn' }) %></span>
+
+  <h1 class="m-0 mb-2 font-display text-[24px] font-bold text-ink"><%= locals.notFound.heading %></h1>
+  <p class="m-0 mb-7 text-[15.5px] leading-[1.6] text-ink2"><%= locals.notFound.body %></p>
+
+  <a class="btn block no-underline" href="/"><%= locals.notFound.cta %></a>
+
+  <%# A second way out, for somebody who has a session: it means nothing to a
+      stranger, who has no work to go back to. Both res.locals.signedIn and
+      res.locals.notFound are set by middleware, because this page is rendered
+      from many call sites that pass no locals of their own. %>
+  <% if (locals.signedIn) { %>
+    <p class="m-0 mt-4 text-[14px] text-ink2">
+      or <a class="font-bold text-purple-dark" href="/review"><%= locals.notFound.signedIn %></a>
+    </p>
+  <% } %>
+</div>
+
+</div>
+
+<%- include('../partials/page-close') %>

@@ -1,0 +1,44 @@
+<%#
+  Every gift code, and how many accounts have used each one.
+%>
+<%- include('../partials/head', { title: 'Gift codes', stylesheet: '/css/dashboard.css' }) %>
+<%- include('../partials/dashboard-open', {
+  active: 'gift-codes',
+  title: 'Gift codes',
+  subtitle: codes.length === 1 ? '1 code' : `${codes.length} codes`,
+}) %>
+
+<% if (error) { %>
+  <div class="notice notice-error" role="alert"><%- include('../partials/icon', { name: 'warn' }) %><span><%= error %></span></div>
+<% } %>
+
+<p class="mb-3.5"><a class="btn btn-primary" href="/admin/gift-codes/new">New code</a></p>
+
+<section class="card">
+  <% if (codes.length === 0) { %>
+    <p class="card-empty">No codes yet.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead>
+        <tr><th>Code</th><th>Grants</th><th>Used</th><th>Expires</th><th>State</th><th><span class="sr-only">Actions</span></th></tr>
+      </thead>
+      <tbody>
+        <% codes.forEach((row) => { %>
+          <tr>
+            <td><a href="/admin/gift-codes/<%= row.code %>"><%= row.code %></a></td>
+            <td><%= row.grant_amount %> <%= row.grant_kind %></td>
+            <%# Null means unlimited, which reads as a bare count rather than "of null". %>
+            <td><%= row.redemption_count %><%= row.max_redemptions === null ? '' : ` of ${row.max_redemptions}` %></td>
+            <td class="whitespace-nowrap text-slate-500"><%= row.expires_at ? row.expires_at.slice(0, 10) : '-' %></td>
+            <td><span class="pill <%= row.disabled_at ? '' : 'pill-green' %>"><%= row.disabled_at ? 'off' : 'live' %></span></td>
+            <td class="text-right">
+              <a class="btn btn-primary btn-sm" href="/admin/gift-codes/<%= row.code %>">Manage</a>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+
+<%- include('../partials/dashboard-close') %>

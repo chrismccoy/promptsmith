@@ -1,0 +1,65 @@
+<%#
+  The overview. What the whole site has done, and the way through to what you
+  can change.
+%>
+<%- include('../partials/head', { title: 'Admin', stylesheet: '/css/dashboard.css' }) %>
+<%- include('../partials/dashboard-open', {
+  active: 'admin',
+  title: 'Dashboard',
+  subtitle: 'Who is using this, and what governs it.',
+}) %>
+
+<section class="grid grid-cols-4 gap-4 max-lg:grid-cols-2 max-sm:grid-cols-1">
+  <div class="card p-4">
+    <p class="kpi-label">Accounts</p>
+    <p class="kpi-value" id="stat-users"><%= accounts.total %></p>
+    <p class="help"><%= accounts.admins %> <%= accounts.admins === 1 ? 'administers' : 'administer' %></p>
+  </div>
+  <div class="card p-4">
+    <p class="kpi-label">Credits issued</p>
+    <p class="kpi-value" id="stat-issued"><%= ledger.issued %></p>
+    <p class="help">Granted, all time.</p>
+  </div>
+  <div class="card p-4">
+    <p class="kpi-label">Credits spent</p>
+    <p class="kpi-value" id="stat-spent"><%= ledger.spent %></p>
+    <p class="help"><%= activity.tokens %> tokens, unpriced.</p>
+  </div>
+  <div class="card p-4">
+    <p class="kpi-label">Outstanding</p>
+    <p class="kpi-value" id="stat-outstanding"><%= ledger.outstanding %></p>
+    <p class="help">Held across every balance.</p>
+  </div>
+</section>
+
+<section class="mt-4 grid grid-cols-4 gap-4 max-lg:grid-cols-2 max-sm:grid-cols-1">
+  <div class="card p-4">
+    <p class="kpi-label">Prompts submitted</p>
+    <p class="kpi-value" id="stat-submitted"><%= ledger.submitted %></p>
+    <p class="help">Every evaluation ever run.</p>
+  </div>
+  <div class="card p-4">
+    <p class="kpi-label">Stored</p>
+    <p class="kpi-value" id="stat-stored"><%= activity.stored %></p>
+    <p class="help"><%= activity.trashed %> in a trash, <%= activity.shared %> shared.</p>
+  </div>
+  <div class="card p-4">
+    <p class="kpi-label">Last 7 days</p>
+    <p class="kpi-value" id="stat-recent"><%= activity.recent %></p>
+  </div>
+  <div class="card p-4">
+    <p class="kpi-label">Average score</p>
+    <%# Never scored is not a score of zero. %>
+    <p class="kpi-value" id="stat-average"><%= activity.averageScore ?? '-' %></p>
+  </div>
+</section>
+
+<section class="card mt-4">
+  <div class="card-head"><%- include('../partials/icon', { name: 'cog' }) %> Manage</div>
+  <div class="card-body flex flex-wrap gap-2.5">
+    <a class="btn btn-primary" href="/admin/users">Users and credits</a>
+    <a class="btn btn-quiet" href="/admin/settings">Settings</a>
+  </div>
+</section>
+
+<%- include('../partials/dashboard-close') %>

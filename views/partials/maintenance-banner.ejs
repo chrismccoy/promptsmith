@@ -1,0 +1,28 @@
+<%#
+  Maintenance is on, and you are the reason you can still see this.
+
+  Included by all three shells and rendered only for an administrator while the
+  switch is on. `maintenance` comes from res.locals, set by the middleware,
+  because the shells are rendered from many call sites that pass no locals of
+  their own.
+
+  It carries the switch itself rather than a link to the settings page: during an
+  incident, turning it off should be one press and not three navigations.
+%>
+<% if (locals.maintenance && user && user.role === 'admin') { %>
+  <div class="row-block fam-amber mb-5 p-5">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <span class="orb fam-amber shrink-0"><%- include('icon', { name: 'warn' }) %></span>
+        <div>
+          <p class="m-0 font-display text-[17px] font-bold text-ink">Maintenance mode is on</p>
+          <p class="m-0 text-[14.5px] text-ink2">Visitors are seeing the maintenance page. You are not.</p>
+        </div>
+      </div>
+      <form method="post" action="/admin/maintenance">
+        <input type="hidden" name="on" value="false" />
+        <button type="submit" class="btn">Turn it off</button>
+      </form>
+    </div>
+  </div>
+<% } %>

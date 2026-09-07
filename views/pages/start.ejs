@@ -1,0 +1,72 @@
+<%#
+  What happens next, for somebody with no account.
+
+  Deliberately not a sign-in form. A sign-in form assumes an account, and
+  somebody who has just pasted four hundred words does not have one - so this
+  leads with registering and keeps signing in as the quiet second option.
+
+  Two versions of one page: with a held prompt it reassures them it is safe;
+  without one it explains the product instead. The second is not an error and
+  does not read like one.
+
+  noindex: this page is about one visitor's prompt, and there is nothing here a
+  search engine should carry.
+%>
+<%- include('../partials/head', { title: 'Start', indexable }) %>
+<%- include('../partials/page-open', { user, active }) %>
+
+<div class="grid gap-7 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+  <div>
+    <h1 class="m-0 mb-3 font-display text-[clamp(30px,4vw,42px)] font-bold leading-[1.08] tracking-tight">
+      <%= content.heading %>
+    </h1>
+    <p class="m-0 mb-6 max-w-[52ch] text-[17.5px] leading-[1.6] text-ink2"><%= content.standfirst %></p>
+
+    <% if (held) { %>
+      <div class="card">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <h2 class="m-0 font-display text-[18px] font-bold"><%= content.heldHeading %></h2>
+          <span class="chip fam-green"><%= content.heldBadge %></span>
+        </div>
+        <%# Escaped, like every other place a prompt is shown: it is the
+            visitor's own text and this page is HTML. %>
+        <p class="row-well m-0 max-h-[190px] overflow-hidden whitespace-pre-wrap p-4 text-[14.5px] leading-[1.6] text-ink2"><%= held %></p>
+        <p class="m-0 mt-3 text-[14px] text-muted">
+          <%= held.length.toLocaleString() %> characters · <%= content.heldNote %>
+        </p>
+      </div>
+    <% } %>
+  </div>
+
+  <aside class="banner fam-purple">
+    <h2 class="m-0 mb-1.5 font-display text-[21px] font-bold text-white"><%= content.panel.heading %></h2>
+    <p class="m-0 mb-5 text-[15.5px] leading-[1.6] text-white/85"><%= content.panel.body %></p>
+
+    <a class="btn-quiet mb-3 block text-center no-underline" href="/signup"><%= content.panel.primary %></a>
+    <p class="m-0 text-center text-[14.5px] text-white/85">
+      <%= content.panel.secondaryLead %>
+      <a class="font-bold text-white underline underline-offset-2" href="/login"><%= content.panel.secondary %></a>
+    </p>
+
+    <ul class="m-0 mt-6 list-none space-y-2.5 border-t border-white/25 p-0 pt-5 text-[14.5px] text-white/90">
+      <% content.panel.assurances.forEach((line) => { %>
+        <li class="flex gap-2.5"><span aria-hidden="true">✓</span><span><%= line %></span></li>
+      <% }) %>
+    </ul>
+  </aside>
+</div>
+
+<section class="mt-8">
+  <h2 class="m-0 mb-4 font-display text-[21px] font-bold tracking-tight"><%= content.steps.heading %></h2>
+  <div class="grid gap-4 sm:grid-cols-3">
+    <% content.steps.items.forEach((step, index) => { %>
+      <div class="row-well p-4">
+        <span class="chip fam-purple mb-2.5 inline-block"><%= index + 1 %></span>
+        <h3 class="m-0 mb-1 font-display text-[16px] font-semibold text-ink"><%= step.name %></h3>
+        <p class="m-0 text-[14.5px] leading-[1.5] text-ink2"><%= step.body %></p>
+      </div>
+    <% }) %>
+  </div>
+</section>
+
+<%- include('../partials/page-close') %>

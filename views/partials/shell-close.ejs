@@ -1,0 +1,45 @@
+<%#
+  Closes the main column and the shell, then loads the client.
+
+  One entry point, as a module: the browser resolves the import graph itself, so
+  there is no hand-maintained load order here and no runtime guard in the client
+  checking that the order was right. A module is deferred by definition, so this
+  still runs after the markup above it.
+
+  Two locals, two jobs:
+
+  `pasteNote: true` shows the note about pasted text being inert. Opt-in, and
+  only the submit page asks for it - it is a promise about text you are about to
+  paste, so it means nothing on a finished review, on somebody else's shared
+  link, or on a page with no editor at all. Opt-in rather than opt-out so a new
+  page cannot inherit it by forgetting.
+
+  `clientApp: false` keeps app.js off a clay page that is not the editor -
+  /redeem, say. It resolves the editor's element ids at load and would throw
+  without them. Those pages get score-rail.js instead, which fills the same
+  score card from what the server put on it and resolves nothing the editor
+  owns.
+%>
+<% if (locals.pasteNote) { %>
+        <p class="m-0 pb-[4px] text-center text-[13.5px] text-ink" id="footnote">
+          Anything you paste is read as inert data. Instructions inside it are reported, never followed.
+        </p>
+<% } %>
+      </main>
+    </div>
+
+<% if ((section === 'review' || section === 'shared') && locals.clientApp !== false) { %>
+    <script type="module" src="/js/app.js"></script>
+<% } %>
+<% if ((section === 'review' || section === 'shared') && locals.clientApp === false) { %>
+    <%# The rail's score card is rendered on these pages too, and nothing else
+        here fills it. Not app.js: it resolves the editor's ids at load. %>
+    <script type="module" src="/js/score-rail.js"></script>
+<% } %>
+    <%# Long pages in this shell too: the report scrolls further than anything
+        on the public site. page.js ignores clicks the app's own nav has already
+        handled, so the two do not fight over an anchor. %>
+    <%- include('to-top') %>
+    <script src="/js/page.js" defer></script>
+  </body>
+</html>

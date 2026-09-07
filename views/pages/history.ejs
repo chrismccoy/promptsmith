@@ -1,0 +1,29 @@
+<%#
+  Your own evaluations, newest first.
+
+  Server-rendered and script-free: there is nothing here to compute in the
+  browser, and app.js resolves the review page's ids at load, so loading it here
+  would throw.
+%>
+<%- include('../partials/head', { title: 'History', stylesheet: '/css/dashboard.css' }) %>
+<%- include('../partials/dashboard-open', {
+  active: 'history',
+  title: 'History',
+  subtitle: total === 1 ? '1 prompt evaluated' : `${total} prompts evaluated`,
+}) %>
+
+<%- include('../partials/search-form', { path: '/history', criteria, grades, tiers }) %>
+
+<%- include('../partials/listing', {
+  path: '/history',
+  label: 'History pages',
+  columns: ['Level', 'Evaluated'],
+  rowPartial: './row-history',
+  emptyMessage:
+    'Nothing evaluated yet. <a href="/review" class="text-brand-600">Evaluate a prompt</a> and it will appear here.',
+  noMatchMessage:
+    'No evaluations match that search. <a href="/history" class="text-brand-600">Clear the search</a>.',
+  footnote: null,
+}) %>
+
+<%- include('../partials/dashboard-close') %>

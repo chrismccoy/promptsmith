@@ -1,0 +1,21 @@
+<%#
+  A stored result. The record is embedded as JSON and the client modules render
+  from it, exactly as they render a live response - which is what makes this URL
+  reloadable and, later, shareable.
+
+  The page carries the whole app body, not just the results: "Evaluate another
+  prompt" then works without a round trip.
+%>
+<%- include('../partials/head', { title: 'Prompt evaluation' }) %>
+<%- include('../partials/shell-open', { user, section: 'review' }) %>
+<%- include('../partials/app-body') %>
+
+<%# Result page only. pages/shared.ejs does not include this, which is what
+    keeps one share link from exposing the whole chain. %>
+<% if (locals.revisions) { %>
+<%- include('../partials/revisions', revisions) %>
+<% } %>
+
+<script type="application/json" id="evaluation"><%- embedded %></script>
+
+<%- include('../partials/shell-close', { section: 'review' }) %>

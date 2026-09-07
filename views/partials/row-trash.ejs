@@ -1,0 +1,21 @@
+<%#
+  One trash row's cells. The prompt is not a link: its permalink answers 404
+  while it is in the trash, so offering one would be offering a broken door.
+%>
+<td class="max-w-[420px]">
+  <span class="block truncate font-medium text-slate-900"><%= item.prompt_preview %></span>
+  <span class="text-xs text-slate-400"><%= item.prompt_chars %> characters</span>
+</td>
+<td><span class="pill <%= scorePill(item.overall.grade) %>"><%= item.overall.score %></span></td>
+<td class="whitespace-nowrap text-slate-500"><%= item.created_at %></td>
+<td>
+  <div class="flex items-center justify-end gap-2">
+    <%# Restore is the ordinary action here and wears the ordinary button.
+        Deleting for good is the one thing on this page that cannot be undone,
+        so it is the one thing that looks like it. %>
+    <form method="post" action="/e/<%= item.public_id %>/restore">
+      <button type="submit" class="btn btn-primary btn-sm">Restore</button>
+    </form>
+    <a class="btn btn-danger btn-sm" href="/e/<%= item.public_id %>/purge">Delete for good</a>
+  </div>
+</td>

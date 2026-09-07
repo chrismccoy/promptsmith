@@ -1,0 +1,28 @@
+<%#
+  The account section's own navigation.
+
+  The rail has one "Your account" entry pointing at the password page, so a
+  second account page would be unreachable without knowing its URL. Whichever
+  one you land on shows you the others.
+
+  Billing appears only where it exists. A deployment with no Stripe keys does
+  not mount those routes at all, and a tab leading to a 404 is not a tab.
+
+  aria-current is emitted unescaped. Escaped, it arrives as aria-current=&#34;page&#34;,
+  which CSS still matches on presence while a screen reader reads the wrong
+  value - a defect this codebase has shipped once already.
+
+  Locals: current - 'password', 'credits' or 'billing'.
+          hasBilling - whether the billing routes are mounted. Named apart from
+          the billing page's own `payments` list, which is a different thing.
+%>
+<nav class="mb-4 flex gap-2" aria-label="Account sections">
+  <a class="btn btn-quiet btn-sm" href="/account/password"
+     <%- current === 'password' ? 'aria-current="page"' : '' %>>Password</a>
+  <a class="btn btn-quiet btn-sm" href="/account/credits"
+     <%- current === 'credits' ? 'aria-current="page"' : '' %>>Credits</a>
+  <% if (hasBilling) { %>
+    <a class="btn btn-quiet btn-sm" href="/account/billing"
+       <%- current === 'billing' ? 'aria-current="page"' : '' %>>Billing</a>
+  <% } %>
+</nav>

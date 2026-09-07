@@ -1,0 +1,61 @@
+<%#
+  What this page used to say.
+
+  Append-only: each row is the version that a save replaced, newest first, with
+  the note that came with the save that replaced it. Restoring writes forward, so
+  nothing here is ever removed or edited.
+%>
+<%- include('../partials/head', { title: 'Content history', stylesheet: '/css/dashboard.css' }) %>
+<%- include('../partials/dashboard-open', {
+  active: 'content',
+  title: `${pageName}: history`,
+  subtitle: revisions.length === 1 ? '1 earlier version' : `${revisions.length} earlier versions`,
+}) %>
+
+<p class="mb-3"><a class="text-sm text-slate-500 hover:text-slate-700" href="/admin/content">← All page content</a></p>
+
+<section class="card mb-4">
+  <div class="card-head"><%- include('../partials/icon', { name: 'file' }) %> Live now</div>
+  <div class="card-body">
+    <p class="m-0 font-medium text-slate-900"><%= current.heading %></p>
+    <p class="mt-1 text-sm text-slate-500">
+      <%= currentCounts.map((entry) => `${entry.count} ${entry.label.toLowerCase()}`).join(', ') || 'no lists on this page' %>
+    </p>
+  </div>
+</section>
+
+<section class="card">
+  <% if (revisions.length === 0) { %>
+    <p class="card-empty">This page has never been changed.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead>
+        <tr><th>Heading it had</th><th>What it held</th><th>Replaced</th><th>By</th><th>Note</th><th></th></tr>
+      </thead>
+      <tbody>
+        <% revisions.forEach((revision) => { %>
+          <tr>
+            <td class="font-medium text-slate-900"><%= revision.value.heading %></td>
+            <td class="text-slate-700">
+              <%= revision.counts.map((entry) => `${entry.count} ${entry.label.toLowerCase()}`).join(', ') || '-' %>
+            </td>
+            <td class="whitespace-nowrap text-slate-500"><%= revision.created_at %></td>
+            <%# A deleted administrator leaves the record standing, with nobody named. %>
+            <td class="text-slate-500"><%= revision.created_by_email ?? '-' %></td>
+            <td class="max-w-[280px] text-slate-700"><%= revision.note ?? '' %></td>
+            <td class="text-right">
+              <a class="btn btn-quiet" href="/admin/content/<%= contentKey %>/restore/<%= revision.id %>">Restore</a>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+
+<p class="help mt-3">
+  Restoring does not rewind. The version that is live now is kept as a version of
+  its own, so a restore can be undone the same way it was made.
+</p>
+
+<%- include('../partials/dashboard-close') %>

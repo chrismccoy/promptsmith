@@ -1,0 +1,25 @@
+<%#
+  An icon by what it means, not by what it is called.
+
+  Views name a role - 'trash', 'settings' - so the day the icon set changes,
+  this map changes and no view does. An unknown name falls back rather than
+  rendering an empty box.
+%><%
+  const ICONS = {
+    file: 'fa-solid fa-file-lines',
+    clock: 'fa-solid fa-clock-rotate-left',
+    trash: 'fa-solid fa-trash-can',
+    gauge: 'fa-solid fa-gauge-high',
+    users: 'fa-solid fa-users',
+    user: 'fa-solid fa-user',
+    cog: 'fa-solid fa-gear',
+    left: 'fa-solid fa-chevron-left',
+    right: 'fa-solid fa-chevron-right',
+    warn: 'fa-solid fa-triangle-exclamation',
+    ok: 'fa-solid fa-circle-check',
+    info: 'fa-solid fa-circle-info',
+    logout: 'fa-solid fa-right-from-bracket',
+    coins: 'fa-solid fa-coins',
+    mail: 'fa-solid fa-envelope',
+  };
+%><i class="<%= ICONS[name] ?? ICONS.info %>" aria-hidden="true"></i>

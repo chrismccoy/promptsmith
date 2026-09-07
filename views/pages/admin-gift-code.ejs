@@ -1,0 +1,75 @@
+<%#
+  One gift code: its terms, and every account that has redeemed it.
+
+  Who redeemed it is read from the redemptions rather than from the ledger,
+  because a redemption is a fact about the code even when the ledger row went
+  with a deleted account.
+%>
+<%- include('../partials/head', { title: 'Gift code', stylesheet: '/css/dashboard.css' }) %>
+<%- include('../partials/dashboard-open', {
+  active: 'gift-codes',
+  title: code.code,
+  subtitle: `${code.grant_amount} ${code.grant_kind}`,
+}) %>
+
+<p class="mb-3"><a class="text-sm text-slate-500 hover:text-slate-700" href="/admin/gift-codes">← All gift codes</a></p>
+
+<p class="mb-3.5 flex flex-wrap items-center gap-2">
+  <a class="btn btn-primary" href="/admin/gift-codes/<%= code.code %>/edit">Edit</a>
+  <%# A used code cannot be deleted at all, and the button that says so is worth
+      less than the sentence the page shows instead. %>
+  <% if (redemptions.length === 0) { %>
+    <a class="btn btn-danger" href="/admin/gift-codes/<%= code.code %>/delete">Delete</a>
+  <% } %>
+</p>
+
+<% if (redemptions.length) { %>
+  <p class="help mb-3.5">This code has been redeemed, so it cannot be deleted - who used it outlives the code. Switch it off in Edit instead.</p>
+<% } %>
+
+<div class="grid gap-4 lg:grid-cols-2">
+<section class="card">
+  <div class="card-head"><%- include('../partials/icon', { name: 'coins' }) %> Terms</div>
+  <div class="card-body">
+    <dl class="grid grid-cols-2 gap-y-2.5 text-sm">
+      <dt class="text-slate-500">Grants</dt>
+      <dd class="m-0 text-right text-slate-900"><%= code.grant_amount %> <%= code.grant_kind %></dd>
+      <%# Null means unlimited, which is a fact about the code rather than a
+          missing value, so it says so rather than reading as a dash. %>
+      <dt class="text-slate-500">Redemptions</dt>
+      <dd class="m-0 text-right tabular-nums text-slate-900">
+        <%= redemptions.length %><%= code.max_redemptions === null ? ' of unlimited' : ` of ${code.max_redemptions}` %>
+      </dd>
+      <dt class="text-slate-500">Expires</dt>
+      <dd class="m-0 text-right text-slate-900"><%= code.expires_at ? code.expires_at.slice(0, 10) : 'Never' %></dd>
+      <dt class="text-slate-500">State</dt>
+      <dd class="m-0 text-right">
+        <span class="pill <%= code.disabled_at ? '' : 'pill-green' %>"><%= code.disabled_at ? 'off' : 'live' %></span>
+      </dd>
+      <dt class="text-slate-500">Created</dt>
+      <dd class="m-0 text-right text-slate-900"><%= code.created_at %></dd>
+    </dl>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head"><%- include('../partials/icon', { name: 'users' }) %> Who has redeemed it</div>
+  <% if (redemptions.length === 0) { %>
+    <p class="card-empty">Nobody yet.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead><tr><th>Account</th><th>When</th></tr></thead>
+      <tbody>
+        <% redemptions.forEach((row) => { %>
+          <tr>
+            <td><%= row.email %></td>
+            <td class="whitespace-nowrap text-slate-500"><%= row.redeemed_at %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+</div>
+
+<%- include('../partials/dashboard-close') %>

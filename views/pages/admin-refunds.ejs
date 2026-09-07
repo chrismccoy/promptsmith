@@ -1,0 +1,63 @@
+<%#
+  Refund requests waiting on a decision.
+
+  One card per request, because deciding one is reading four things at once: who
+  asked, what they paid, what it would take back, and why they say they want it.
+  A table row would hide the reason, which is the only part that needs judgement.
+%>
+<%- include('../partials/head', { title: 'Refunds', stylesheet: '/css/dashboard.css' }) %>
+<%- include('../partials/dashboard-open', {
+  active: 'refunds',
+  title: 'Refunds',
+  subtitle: requests.length === 1 ? '1 waiting' : `${requests.length} waiting`,
+}) %>
+
+<% if (locals.error) { %>
+  <div class="notice notice-error" role="alert"><%- include('../partials/icon', { name: 'warn' }) %><span><%= error %></span></div>
+<% } %>
+
+<% if (requests.length === 0) { %>
+  <section class="card">
+    <p class="card-empty">Nothing waiting.</p>
+  </section>
+<% } %>
+
+<% requests.forEach((request) => { %>
+  <section class="card mb-4 max-w-[680px]">
+    <div class="card-head">
+      <%- include('../partials/icon', { name: 'coins' }) %>
+      <%= formatPrice(request.cents) %> for <%= request.kind.replace(/_/g, ' ') %>
+    </div>
+    <div class="card-body">
+      <p class="m-0 text-sm text-slate-600">
+        <%= request.email %> &middot; paid <%= request.paid_at.slice(0, 10) %> &middot;
+        asked <%= request.created_at.slice(0, 10) %>
+      </p>
+      <p class="help">
+        Approving sends <%= formatPrice(request.cents - request.refunded_cents) %> back and takes
+        <%= request.credits %> credits off their balance, below zero if they have spent them.
+      </p>
+
+      <blockquote class="mt-3 border-l-2 border-slate-300 pl-3 text-sm text-slate-700">
+        <%= request.reason %>
+      </blockquote>
+
+      <div class="mt-4 flex flex-wrap items-end gap-3">
+        <form method="post" action="/admin/refunds/<%= request.id %>/approve">
+          <button type="submit" class="btn btn-primary">Approve and refund</button>
+        </form>
+
+        <form method="post" action="/admin/refunds/<%= request.id %>/decline" class="flex items-end gap-2">
+          <div>
+            <label class="field-label" for="note-<%= request.id %>">Why not</label>
+            <input class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                   id="note-<%= request.id %>" name="note" />
+          </div>
+          <button type="submit" class="btn btn-quiet">Decline</button>
+        </form>
+      </div>
+    </div>
+  </section>
+<% }) %>
+
+<%- include('../partials/dashboard-close') %>

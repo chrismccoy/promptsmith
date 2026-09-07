@@ -1,0 +1,53 @@
+<%#
+  Moving between plans.
+
+  One card per alternative, each saying what the change does and when, because
+  "upgrade" and "downgrade" are the sort of words that mean whatever the reader
+  fears they mean.
+%>
+<%- include('../partials/head', { title: 'Change plan', stylesheet: '/css/dashboard.css' }) %>
+<%- include('../partials/dashboard-open', {
+  active: 'account',
+  title: 'Change plan',
+  subtitle: `You are on ${subscription.plan_id}`,
+}) %>
+
+<%- include('../partials/account-tabs', { current: 'billing', hasBilling: true }) %>
+
+<% if (alternatives.length === 0) { %>
+  <section class="card max-w-[560px]">
+    <p class="card-empty">There is nothing else to move to.</p>
+  </section>
+<% } %>
+
+<% alternatives.forEach((plan) => { %>
+  <section class="card mb-4 max-w-[560px]">
+    <div class="card-head"><%- include('../partials/icon', { name: 'coins' }) %> <%= plan.name %></div>
+    <div class="card-body">
+      <p class="m-0 text-base font-medium text-slate-900">
+        <%= formatPrice(plan.cents) %> a <%= plan.cadence %>, <%= plan.credits %> credits each <%= plan.cadence %>
+      </p>
+
+      <% if (plan.direction === 'upgrade') { %>
+        <p class="help">
+          Starts straight away. You are charged the difference for the rest of this
+          period, and the extra credits arrive with that payment.
+        </p>
+      <% } else { %>
+        <p class="help">
+          Starts on <%= subscription.current_period_end ? subscription.current_period_end.slice(0, 10) : 'your next renewal' %>.
+          Nothing is charged today, this period stays as it is, and the credits you
+          already have are yours to keep.
+        </p>
+      <% } %>
+
+      <form method="post" action="/billing/change/<%= plan.id %>">
+        <button class="btn btn-primary mt-3" type="submit">Move to <%= plan.name %></button>
+      </form>
+    </div>
+  </section>
+<% }) %>
+
+<p><a href="/account/billing">Back to billing</a></p>
+
+<%- include('../partials/dashboard-close') %>

@@ -1,0 +1,75 @@
+<%#
+  The shell for pages a stranger can reach.
+
+  Not a mode on shell-open. That shell renders a navigation rail, a score gauge
+  and a credit balance - every one of them meaningless without a session, and
+  each would become an `if`. Three shells with one job each beat one shell with a
+  mode switch, which is the reasoning dashboard-open already followed.
+
+  Clay, like the review flow: same page ground, same extruded edges, same type.
+  A dashboard class on a page using this shell is the drift the design-system test
+  already knows how to catch.
+
+  Locals: user (may be absent), active - one of review, pricing, help,
+  questions, contact, or none at all - and `bare`, which drops the navigation.
+
+  Every local is optional, because the not-found page is rendered from about
+  forty call sites that pass none of them.
+
+  `bare` exists for the maintenance page. Every link in that nav leads to another
+  503, and offering somebody five doors that are all locked is worse than
+  offering none: it reads as a broken site rather than a deliberate pause.
+%>
+  <body class="min-h-full bg-page font-sans text-ink">
+    <div class="mx-auto max-w-[1180px] px-5 py-6">
+      <div class="page-shell">
+
+        <header class="page-head">
+          <a class="page-brand" href="/">
+            <span class="page-brand-mark"><%- include('icon', { name: 'file' }) %></span>
+            <span>Promptsmith</span>
+          </a>
+
+          <% if (!locals.bare) { %>
+          <nav class="page-nav" aria-label="Pages">
+            <%
+              // The order is the order somebody meets them: try it, price it,
+              // then the pages that answer a question about it.
+              const links = [
+                // Only for somebody who can use it. /review needs a session, so
+                // for a visitor the pill led to a sign-in form; the front page's
+                // own box is how a stranger evaluates a prompt, and the brand
+                // link is how they get back to it.
+                ...(locals.user ? [{ key: 'review', label: 'Evaluate a prompt', href: '/review' }] : []),
+                { key: 'pricing', label: 'Pricing', href: '/pricing' },
+                { key: 'help', label: 'Help', href: '/help' },
+                { key: 'questions', label: 'Questions', href: '/questions' },
+                { key: 'contact', label: 'Contact', href: '/contact' },
+              ];
+            %>
+            <% links.forEach((link) => { %>
+              <a class="page-pill <%= link.key === active ? 'page-pill-on' : '' %>"
+                 href="<%= link.href %>"
+                 <%- link.key === active ? 'aria-current="page"' : '' %>><%= link.label %></a>
+            <% }) %>
+
+            <%# Set apart from the page pills rather than last in the row: a
+                returning visitor is looking for one thing and should not have to
+                read five labels to find it. A visitor with a session is offered
+                the way back in, not a second invitation to register. %>
+            <span class="page-nav-sep" aria-hidden="true"></span>
+            <% if (locals.user) { %>
+              <%# Their dashboard, and named as both rails name it: /review is the
+                  editor, which is a place to work rather than a way back in. %>
+              <a class="page-pill page-pill-strong" href="/dashboard">Dashboard</a>
+            <% } else if (active !== 'login') { %>
+              <%# Not on the sign-in page itself: a pill leading to the page you
+                  are looking at is furniture. %>
+              <a class="page-pill page-pill-strong" href="/login">Log in</a>
+            <% } %>
+          </nav>
+          <% } %>
+        </header>
+
+        <main>
+<%- include('maintenance-banner', { user: locals.user ?? null }) %>

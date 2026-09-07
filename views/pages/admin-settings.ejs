@@ -1,0 +1,151 @@
+<%#
+  The settings that govern the app, one group per screen.
+
+  Only the closed set in SETTING_SCHEMAS appears here. The API key, the bind
+  address, the port and the database path are deliberately not settable from
+  the web, so they are neither rendered nor read.
+
+  Labels, help text and grouping come from domain/settings.js, beside the
+  schemas, so a key added there cannot render as a bare name.
+
+  `keys` holds this tab's settings and `carried` holds every other one. Both are
+  needed: the save is whole or not at all, and a form submits only what it
+  renders, so a tab without the hidden inputs would blank the other three.
+%>
+<%- include('../partials/head', { title: 'Settings', stylesheet: '/css/dashboard.css' }) %>
+<%- include('../partials/dashboard-open', {
+  active: 'settings',
+  title: 'Settings',
+  subtitle: 'The system applies your saved value, falling back to the default if none exists.',
+}) %>
+
+<%# Anchors rather than tabs, as the content editor does it: the dashboard
+    carries no script, and a link works with any of it off. %>
+<nav class="mb-4 flex flex-wrap gap-2" aria-label="Groups of settings">
+  <% groups.forEach((candidate, index) => { %>
+    <a class="btn <%= candidate.key === group.key ? 'btn-primary' : 'btn-quiet' %>"
+       href="/admin/settings<%= index === 0 ? '' : `/${candidate.key}` %>"
+       <%- candidate.key === group.key ? 'aria-current="page"' : '' %>><%= candidate.title %></a>
+  <% }) %>
+</nav>
+
+<% if (error) { %>
+  <div class="notice notice-error"><%- include('../partials/icon', { name: 'warn' }) %><span><%= error %></span></div>
+<% } %>
+
+<form method="post" action="/admin/settings" class="max-w-[820px]">
+  <%# Where to come back to, whether the save is taken or refused. %>
+  <input type="hidden" name="group" value="<%= group.key %>" />
+
+  <%# Every setting the other tabs hold. A boolean appears only while it is on,
+      because an absent field is what reads as off. %>
+  <% carried.forEach((field) => { %>
+    <input type="hidden" name="<%= field.name %>" value="<%= field.value %>" />
+  <% }) %>
+
+  <section class="card mb-4">
+    <div class="card-head"><%- include('../partials/icon', { name: group.icon }) %> <%= group.title %></div>
+    <div class="card-body">
+        <% keys.forEach((key) => { %>
+          <% if (inputs[key] === 'boolean') { %>
+            <%- include('../partials/toggle', {
+              name: key,
+              checked: values[key],
+              title: labels[key].label,
+              help: labels[key].help,
+            }) %>
+          <% } else if (inputs[key] === 'choice') { %>
+            <%# A row of buttons, not a select. Real radios, hidden, colouring
+                their labels through `peer` - the page carries no script, so the
+                selection has to show itself in CSS. A fieldset because a group
+                of radios needs one; a lone label would name the first button
+                and nothing else. %>
+            <fieldset class="mb-3.5 border-0 p-0">
+              <legend class="field-label"><%= labels[key].label %></legend>
+              <div class="choice-strip">
+                <% labels[key].choices.forEach((choice) => { %>
+                  <% const id = `set-${key}-${choice.value || 'default'}`; %>
+                  <div>
+                    <input type="radio" class="peer sr-only" id="<%= id %>"
+                           name="<%= key %>" value="<%= choice.value %>"
+                           <%- values[key] === choice.value ? 'checked' : '' %> />
+                    <label class="btn btn-quiet choice-option" for="<%= id %>"><%= choice.label %></label>
+                  </div>
+                <% }) %>
+              </div>
+              <p class="help"><%= labels[key].help %></p>
+            </fieldset>
+          <% } else { %>
+            <div class="mb-3.5">
+              <label class="field-label" for="set-<%= key %>"><%= labels[key].label %></label>
+              <input class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                     id="set-<%= key %>" name="<%= key %>"
+                     type="<%= inputs[key] === 'number' ? 'number' : 'text' %>"
+                     <%- inputs[key] === 'number' ? 'step="1"' : '' %>
+                     <%# Required unless the schema accepts a blank. Three mail
+                         settings mean something by being empty, and demanding a
+                         value here makes the meaning they document unreachable
+                         from the only page that can write it. %>
+                     value="<%= values[key] %>" <%- labels[key].optional ? '' : 'required' %> />
+              <p class="help"><%= labels[key].help %></p>
+            </div>
+          <% } %>
+        <% }) %>
+    </div>
+  </section>
+
+  <button type="submit" class="btn btn-primary">Save settings</button>
+</form>
+
+<%#
+  Outside the form, and read-only. Mail is .env configuration: an SMTP password
+  is a secret and this page is a web form, so the page reports the transport and
+  offers nothing that could write it.
+
+  On the Service tab alone. It is service information, and a read-only card
+  repeated on all four screens is noise on three of them.
+%>
+<% if (group.key === 'service') { %>
+<section class="card mt-4">
+  <div class="card-head"><%- include('../partials/icon', { name: 'file' }) %> Email</div>
+  <div class="card-body">
+    <dl class="grid grid-cols-2 gap-y-2.5 text-sm">
+      <dt class="text-slate-500">Transport</dt>
+      <dd class="m-0 text-right text-slate-900"><%= mail.transport %></dd>
+      <dt class="text-slate-500">Sending</dt>
+      <dd class="m-0 text-right">
+        <span class="pill <%= mail.enabled ? 'pill-green' : '' %>"><%= mail.enabled ? 'on' : 'off' %></span>
+      </dd>
+      <dt class="text-slate-500">Invites and resets</dt>
+      <dd class="m-0 text-right text-slate-900"><%= mail.credentials ? 'Sent' : 'Not sent' %></dd>
+      <%# Its own row because its absence is silent everywhere else. Every
+          message carrying a link is refused when this is unset - eight of the
+          nine kinds - and the only trace is a line in the log, while the page
+          that sent it says the invite went out. %>
+      <dt class="text-slate-500">Links</dt>
+      <dd class="m-0 text-right text-slate-900">
+        <% if (mail.publicUrl) { %>
+          <%= mail.publicUrl %>
+        <% } else { %>
+          <span class="pill">PUBLIC_URL unset</span>
+        <% } %>
+      </dd>
+    </dl>
+    <% if (!mail.publicUrl) { %>
+      <p class="help mt-3">
+        Until <code>PUBLIC_URL</code> is set in <code>.env</code>, no mail
+        carrying a link is sent: an invite, a password reset, a finished reading
+        and every payment notice. A link built from this host would point at it
+        rather than at wherever this is reached, and a recipient cannot tell
+        that it is broken.
+      </p>
+    <% } %>
+    <p class="help mt-3">
+      Configured in <code>.env</code>, not here, and read at startup. Change it
+      there and restart.
+    </p>
+  </div>
+</section>
+<% } %>
+
+<%- include('../partials/dashboard-close') %>

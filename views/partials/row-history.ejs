@@ -1,0 +1,22 @@
+<%#
+  A report opens in a new tab: the listing is a place somebody works through,
+  and reading one should not cost them their place in it. rel="noopener"
+  because a new tab that can reach back into this one is a security decision
+  nobody made deliberately.
+
+  One history row's cells. The prompt links to its permalink, and the only
+  action is the reversible one - deleting goes to the trash, so it needs no
+  confirmation.
+%>
+<td class="max-w-[420px]">
+  <a class="block truncate font-medium text-slate-900 no-underline hover:text-brand-600" href="/e/<%= item.public_id %>" target="_blank" rel="noopener"><%= item.prompt_preview %></a>
+  <span class="text-xs text-slate-400"><%= item.prompt_chars %> characters</span>
+</td>
+<td><span class="pill <%= scorePill(item.overall.grade) %>"><%= item.overall.score %></span></td>
+<td class="text-slate-500"><%= item.overall.tier %></td>
+<td class="whitespace-nowrap text-slate-500"><%= item.created_at %></td>
+<td class="text-right">
+  <%# A link to the confirmation, not a post: the row asks before it acts, and
+      the trash asks again before anything becomes permanent. %>
+  <a class="btn btn-primary btn-sm" href="/e/<%= item.public_id %>/delete">Delete</a>
+</td>

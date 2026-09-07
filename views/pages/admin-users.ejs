@@ -1,0 +1,118 @@
+<%#
+  Every account, with what it holds.
+
+  Figures and a way in, and nothing else: the controls that act on one account
+  live on that account's own page. Carried per row they were two number fields
+  and five buttons wide, which pushed the numbers - the reason to open this
+  page at all - off the side of the card.
+%>
+<%- include('../partials/head', { title: 'Users', stylesheet: '/css/dashboard.css' }) %>
+<%- include('../partials/dashboard-open', {
+  active: 'people',
+  title: 'Users',
+  subtitle: people.length === 1 ? '1 account' : `${people.length} accounts`,
+}) %>
+
+<% if (error) { %>
+  <div class="notice notice-error"><%- include('../partials/icon', { name: 'warn' }) %><span><%= error %></span></div>
+<% } %>
+
+<form method="get" action="/admin/users" class="filter-bar">
+  <label class="sr-only" for="q">Search accounts</label>
+  <input class="w-64 rounded-md border border-slate-300 px-3 py-1.5 text-sm" type="search"
+         id="q" name="q" value="<%= q %>" placeholder="Search by email…" />
+  <button type="submit" class="btn btn-quiet">Search</button>
+  <% if (q) { %>
+    <a class="text-sm text-slate-500 hover:text-slate-700" href="/admin/users">Clear</a>
+  <% } %>
+</form>
+
+<section class="card">
+  <% if (people.length === 0) { %>
+    <%# An empty install and a mistyped search are different problems. %>
+    <p class="card-empty">
+      <% if (totalAccounts === 0) { %>
+        No accounts yet.
+      <% } else { %>
+        No accounts match that search.
+        <a href="/admin/users" class="text-brand-600">Clear the search</a>.
+      <% } %>
+    </p>
+  <% } else { %>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Account</th>
+        <th class="text-right">Balance</th>
+        <th class="text-right">Granted</th>
+        <th class="text-right">Used</th>
+        <th class="text-right">Submitted</th>
+        <th class="text-right">Stored</th>
+        <th class="text-right">Average</th>
+        <th>Last active</th>
+        <th><span class="sr-only">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% people.forEach((person) => { %>
+        <tr>
+          <td>
+            <span class="block font-medium text-slate-900"><%= person.email %></span>
+            <span class="text-xs text-slate-400">
+              <% if (person.role === 'admin') { %><span class="pill">Admin</span> <% } %>
+              Registered <%= person.created_at %>
+            </span>
+            <% if (person.link) { %>
+              <span class="mt-1 block">
+                <span class="pill pill-amber"><%= person.outstanding === 'invite' ? 'Invited' : 'Reset sent' %></span>
+                <input class="mt-1 w-full rounded border border-slate-200 px-2 py-0.5 font-mono text-[11px] text-slate-500"
+                       readonly value="<%= publicUrl %>/set-password/<%= person.link %>"
+                       aria-label="Link for <%= person.email %>" />
+              </span>
+            <% } %>
+          </td>
+          <td class="text-right tabular-nums font-medium"><%= person.balance %></td>
+          <td class="text-right tabular-nums text-slate-500"><%= person.granted %></td>
+          <td class="text-right tabular-nums text-slate-500"><%= person.used %></td>
+          <td class="text-right tabular-nums text-slate-500"
+              title="<%= person.tokens %> tokens"><%= person.submitted %></td>
+          <td class="text-right tabular-nums text-slate-500">
+            <%= person.stored %><% if (person.trashed) { %><span class="text-slate-300"> +<%= person.trashed %></span><% } %>
+          </td>
+          <%# Never scored is not a score of zero, so it reads as a dash. %>
+          <td class="text-right tabular-nums text-slate-500"><%= person.averageScore ?? '-' %></td>
+          <td class="whitespace-nowrap text-slate-500"><%= person.lastAt ?? '-' %></td>
+          <td class="text-right">
+            <a class="btn btn-primary btn-sm" href="/admin/users/<%= person.id %>">Manage</a>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <% } %>
+</section>
+
+<section class="card mt-4">
+  <div class="card-head"><%- include('../partials/icon', { name: 'users' }) %> Add an account</div>
+  <div class="card-body">
+    <form method="post" action="/admin/users" class="max-w-[420px]">
+      <label class="field-label" for="new-email">Email</label>
+      <input class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" type="email"
+             id="new-email" name="email" autocomplete="off" required />
+
+      <label class="field-label mt-3" for="new-role">Role</label>
+      <select class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" id="new-role" name="role">
+        <option value="user">User</option>
+        <option value="admin">Admin</option>
+      </select>
+
+      <p class="help mt-3">
+        No password is set here. Creating the account mints a single-use link,
+        shown in the table above, which the person uses to choose their own.
+      </p>
+      <p class="m-0 mt-4"><button type="submit" class="btn btn-primary">Create account and invite</button></p>
+    </form>
+  </div>
+</section>
+
+<%- include('../partials/dashboard-close') %>

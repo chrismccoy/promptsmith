@@ -1,0 +1,46 @@
+<%#
+  Sign in. The public shell, so arriving here from the front page does not
+  look like arriving somewhere else.
+%>
+<%- include('../partials/head', { title: 'Sign in' }) %>
+<%- include('../partials/page-open', { user: locals.user ?? null, active: 'login' }) %>
+
+<div class="mx-auto w-full max-w-[460px] py-6">
+
+<div class="card">
+  <h1 class="m-0 mb-5 font-display text-[22px] font-bold text-ink">Sign in</h1>
+
+  <% if (error) { %>
+    <div class="notice-clay"><%- include('../partials/icon', { name: 'warn' }) %><span><%= error %></span></div>
+  <% } %>
+
+  <form method="post" action="/login<%= next ? `?next=${encodeURIComponent(next)}` : '' %>">
+    <label class="field-label" for="email">Email</label>
+    <input class="field" type="email"
+           id="email" name="email" value="<%= email %>" autocomplete="username" required />
+
+    <label class="field-label mt-3" for="password">Password</label>
+    <input class="field" type="password"
+           id="password" name="password" autocomplete="current-password" required />
+
+    <button type="submit" class="btn mt-4 w-full">Sign in</button>
+    <% if (resetOffered) { %>
+      <%# Only where the page behind it exists: the flow is refused whenever
+          mail cannot send, and a link to a 404 is worse than no link. %>
+      <p class="mt-3 text-center text-[14px] text-ink2">
+        <a class="font-bold text-purple-dark" href="/forgot-password">Forgot your password?</a>
+      </p>
+    <% } %>
+    <% if (openSignups) { %>
+      <p class="mt-3 text-center text-[14px] text-ink2">
+        <%# The destination follows the visitor across the two forms: somebody who
+            chooses to register rather than sign in is on the same errand. %>
+        <a class="font-bold text-purple-dark" href="/signup<%= next ? `?next=${encodeURIComponent(next)}` : '' %>">Create an account</a>
+      </p>
+    <% } %>
+  </form>
+</div>
+
+</div>
+
+<%- include('../partials/page-close') %>

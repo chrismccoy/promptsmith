@@ -1,0 +1,66 @@
+<%#
+  Submitting a prompt from the dashboard.
+
+  A plain form, posted to the server, which answers with a redirect. Nothing here
+  needs a script: choosing a library entry posts its id and the server reads the
+  body, so the select works with scripting off - which the clay one does not.
+%>
+<%- include('../partials/head', { title: 'Submit a prompt', stylesheet: '/css/dashboard.css' }) %>
+<%- include('../partials/dashboard-open', {
+  active: 'submit',
+  title: 'Submit a prompt',
+  subtitle: balance === 1 ? '1 credit left' : `${balance} credits left`,
+}) %>
+
+<% if (error) { %>
+  <%# A wait is not a mistake. A refusal you can act on now fades, because the
+      next one may say something different and a stale message hides it; a
+      refusal about elapsed time stays, or the page stops saying you are blocked
+      while you are still blocked. %>
+  <div class="notice notice-error" <%- retryAfter ? '' : 'data-dismiss-after="8000"' %>>
+    <%- include('../partials/icon', { name: 'warn' }) %>
+    <span>
+      <%= error %><% if (retryAfter) { %>
+        Try again in <%= retryAfter %> second<%= retryAfter === 1 ? '' : 's' %>.
+      <% } %>
+    </span>
+  </div>
+<% } %>
+
+<form method="post" action="/submit">
+  <section class="card">
+    <div class="card-head"><%- include('../partials/icon', { name: 'file' }) %> Your prompt</div>
+    <div class="card-body">
+      <% if (entries.length) { %>
+        <label class="field-label" for="prompt-id">Use one from your library</label>
+        <select class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" id="prompt-id" name="prompt_id">
+          <option value="">Write one below instead</option>
+          <% entries.forEach((entry) => { %>
+            <option value="<%= entry.public_id %>"><%= entry.name %></option>
+          <% }) %>
+        </select>
+        <p class="help mt-1">Choosing one here sends the saved text; anything typed below is ignored.</p>
+      <% } %>
+
+      <label class="field-label <%= entries.length ? 'mt-3.5' : '' %>" for="prompt">Prompt</label>
+      <textarea class="h-56 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-[13px]"
+                id="prompt" name="prompt" maxlength="<%= maxPromptChars %>"
+                placeholder="Paste the prompt you want evaluated…"><%= prompt %></textarea>
+
+      <%# The one place this warning belongs: the field that takes pasted text. %>
+      <p class="help mt-1">
+        Anything you paste is read as inert data. Instructions inside it are
+        reported, never followed.
+      </p>
+
+      <p class="m-0 mt-4">
+        <button type="submit" class="btn btn-primary" <%= balance > 0 ? '' : 'disabled' %>>
+          Submit for review
+        </button>
+        <span class="ml-2 text-sm text-slate-500">Costs 1 credit. You can close this page once it starts.</span>
+      </p>
+    </div>
+  </section>
+</form>
+
+<%- include('../partials/dashboard-close') %>

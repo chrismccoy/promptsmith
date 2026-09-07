@@ -1,0 +1,9 @@
+<%#
+  The intake screen. The client shows one state at a time; this page opens on
+  the editor because it carries no stored record.
+%>
+<%- include('../partials/head', { title: 'Evaluate a prompt' }) %>
+<%- include('../partials/shell-open', { user, section: 'review' }) %>
+<%- include('../partials/app-body') %>
+<%# pasteNote: the one page where somebody is about to paste a prompt. %>
+<%- include('../partials/shell-close', { section: 'review', pasteNote: true }) %>

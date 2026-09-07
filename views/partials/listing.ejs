@@ -1,0 +1,55 @@
+<%#
+  One paginated listing of reviews: the card, its two empty states, the table
+  and the pager.
+
+  The history and the trash are the same page over different rows. They were two
+  templates sharing a skeleton and thirty-odd identical lines, which is how a
+  column added to one quietly stops matching the other.
+
+  Locals:
+    path            Where this listing lives, for the search form and the pager.
+    label           What the pager calls itself, for a screen reader.
+    columns         Extra column headings between "Score" and the actions one.
+    emptyMessage    Shown when nothing has ever been here.
+    noMatchMessage  Shown when a search matched nothing; it supplies its own way
+                    back, because "clear the search" has to point somewhere.
+    rowPartial      The partial drawing one row's cells.
+    footnote        Optional text under the table; the trash explains restoring.
+%>
+<section class="card">
+  <% if (evaluations.length === 0) { %>
+    <%# Two voices: an empty page and a mistyped search are different problems,
+        and telling someone the wrong one wastes their time. %>
+    <% if (totalUnfiltered === 0) { %>
+      <p class="card-empty"><%- emptyMessage %></p>
+    <% } else { %>
+      <p class="card-empty"><%- noMatchMessage %></p>
+    <% } %>
+  <% } else { %>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Prompt</th>
+          <th>Score</th>
+          <% columns.forEach((heading) => { %>
+            <th><%= heading %></th>
+          <% }) %>
+          <th><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% evaluations.forEach((item) => { %>
+          <tr>
+            <%- include(rowPartial, { item, scorePill }) %>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+
+    <% if (typeof footnote !== 'undefined' && footnote) { %>
+      <p class="help px-4 pb-4"><%- footnote %></p>
+    <% } %>
+  <% } %>
+</section>
+
+<%- include('./pager', { page, pages, path, criteria, label }) %>

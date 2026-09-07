@@ -1,0 +1,155 @@
+<%#
+  The editor for one page.
+
+  Every field comes from formSections in domain/content-form.js, so this template
+  knows about inputs and not about pricing. A field added to the document renders
+  here without this file changing, which is the point.
+
+  Prices are typed in dollars. The conversion to cents happens on the way in, in
+  one place, and a box that does not hold a price is refused by name.
+%>
+<%- include('../partials/head', { title: 'Edit page content', stylesheet: '/css/dashboard.css' }) %>
+<%- include('../partials/dashboard-open', {
+  active: 'content',
+  title: pageName,
+  subtitle: 'Saved copy is live at once, and the version it replaces is kept.',
+}) %>
+
+<p class="mb-3"><a class="text-sm text-slate-500 hover:text-slate-700" href="/admin/content">← All page content</a></p>
+
+<%# One part at a time, with the others a link away. Anchors rather than tabs:
+    the dashboard carries no script, and a link works with any of it off.
+
+    A page whose whole document fits on one screen gets no strip: its only link
+    would point at the screen already being looked at. %>
+<% if (parts.length > 1) { %>
+<nav class="mb-4 flex flex-wrap gap-2" aria-label="Sections of this page">
+  <% parts.forEach((candidate, index) => { %>
+    <%# The first part is the editor's own address, so the strip has one link
+        per screen rather than two for the first one. %>
+    <a class="btn <%= candidate.slug === part.slug ? 'btn-primary' : 'btn-quiet' %>"
+       href="/admin/content/<%= contentKey %><%= index === 0 ? '' : `/part/${candidate.slug}` %>"
+       <%- candidate.slug === part.slug ? 'aria-current="page"' : '' %>><%= candidate.label %></a>
+  <% }) %>
+</nav>
+<% } %>
+
+<% if (error) { %>
+  <div class="notice notice-error"><%- include('../partials/icon', { name: 'warn' }) %><span><%= error %></span></div>
+<% } %>
+
+<form method="post" action="/admin/content/<%= contentKey %>" class="max-w-[820px]">
+  <%# Carried rather than inferred: the parser refuses a count it cannot use.
+      One per list on the page, from the description rather than by name. %>
+  <% counts.forEach((count) => { %>
+    <input type="hidden" name="<%= count.name %>" value="<%= count.value %>" />
+  <% }) %>
+
+  <%# Every field the other parts hold. A form submits only what it renders, so
+      without these a save from one part would blank the rest of the document. %>
+  <input type="hidden" name="part" value="<%= part.slug %>" />
+  <% carried.forEach((field) => { %>
+    <input type="hidden" name="<%= field.name %>" value="<%= field.value %>" />
+  <% }) %>
+
+  <% sections.forEach((section) => { %>
+    <section class="card mb-4">
+      <div class="card-head"><%- include('../partials/icon', { name: 'file' }) %> <%= section.title %></div>
+      <div class="card-body">
+        <% section.fields.forEach((field) => { %>
+          <% const id = `f-${field.name.replace(/\./g, '-')}${field.input === 'radio' ? `-${field.value}` : ''}`; %>
+          <% if (field.input === 'checkbox') { %>
+            <label class="flex items-center gap-2 text-sm text-slate-700" for="<%= id %>">
+              <input type="checkbox" id="<%= id %>" name="<%= field.name %>"
+                     <%- values[field.name] ? 'checked' : '' %> />
+              <%= field.label %>
+            </label>
+          <% } else if (field.input === 'radio') { %>
+            <label class="flex items-center gap-2 text-sm text-slate-700" for="<%= id %>">
+              <input type="radio" id="<%= id %>" name="<%= field.name %>" value="<%= field.value %>"
+                     <%- String(values[field.name]) === field.value ? 'checked' : '' %> />
+              <%= field.label %>
+            </label>
+          <% } else { %>
+            <div class="mb-3.5">
+              <label class="field-label" for="<%= id %>"><%= field.label %></label>
+              <% if (field.input === 'textarea') { %>
+                <textarea class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                          id="<%= id %>" name="<%= field.name %>" rows="4" required><%= values[field.name] %></textarea>
+              <% } else if (field.input === 'select') { %>
+                <select class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                        id="<%= id %>" name="<%= field.name %>">
+                  <% field.options.forEach((option) => { %>
+                    <option value="<%= option %>" <%- values[field.name] === option ? 'selected' : '' %>><%= option %></option>
+                  <% }) %>
+                </select>
+              <% } else { %>
+                <input class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                       id="<%= id %>" name="<%= field.name %>"
+                       type="<%= field.input === 'number' ? 'number' : 'text' %>"
+                       <%- field.input === 'number' ? 'step="1" min="1"' : '' %>
+                       <%- field.input === 'price' ? 'inputmode="decimal"' : '' %>
+                       value="<%= values[field.name] %>" required />
+              <% } %>
+            </div>
+          <% } %>
+        <% }) %>
+        <%# Removing is a change to the form, not to the page: it asks first, and
+            nothing is written until Save. %>
+        <%# A list says what may be done to it. A fixed list gets no buttons at
+            all rather than buttons that always refuse.
+
+            One button carries the whole instruction in its own value, because a
+            button submits one name and one value and this form has no script to
+            fill a hidden field in for it. %>
+        <% if (section.list && (section.canMove || section.canRemove)) { %>
+          <div class="mt-2 flex flex-wrap items-center gap-2">
+            <% if (section.canMove && section.index > 0) { %>
+              <button type="submit" class="btn btn-quiet" name="row" value="<%= section.list %>:<%= section.index %>:up"
+                      formaction="/admin/content/<%= contentKey %>/rows/move">Move up</button>
+            <% } %>
+            <% if (section.canMove && section.index < section.count - 1) { %>
+              <button type="submit" class="btn btn-quiet" name="row" value="<%= section.list %>:<%= section.index %>:down"
+                      formaction="/admin/content/<%= contentKey %>/rows/move">Move down</button>
+            <% } %>
+            <% if (section.canRemove) { %>
+              <button type="submit" class="btn btn-quiet" name="row" value="<%= section.list %>:<%= section.index %>"
+                      formaction="/admin/content/<%= contentKey %>/rows/remove">Remove this row</button>
+            <% } %>
+          </div>
+        <% } %>
+      </div>
+    </section>
+  <% }) %>
+
+  <%# One Add per list, at the foot of that list's rows. %>
+  <% adds.forEach((add) => { %>
+    <div class="mb-4">
+      <button type="submit" class="btn btn-quiet" name="row" value="<%= add.list %>"
+              formaction="/admin/content/<%= contentKey %>/rows/add">Add another <%= add.label.toLowerCase() %></button>
+      <span class="help"><%= add.help %></span>
+    </div>
+  <% }) %>
+
+  <section class="card mb-4">
+    <div class="card-head"><%- include('../partials/icon', { name: 'clock' }) %> This change</div>
+    <div class="card-body">
+      <div class="mb-3.5">
+        <label class="field-label" for="f-note">Why, for the history</label>
+        <input class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+               id="f-note" name="note" type="text" maxlength="200" value="" />
+        <p class="help">Optional. It is shown beside the version this save replaces.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="flex flex-wrap items-center gap-2.5">
+    <button type="submit" class="btn btn-primary">Save changes</button>
+    <%# Same values, a different action: the real page rendered from what is in
+        the form, with nothing stored. %>
+    <button type="submit" class="btn btn-quiet" formaction="/admin/content/<%= contentKey %>/preview" formtarget="_blank">Preview</button>
+    <a class="btn btn-quiet" href="/admin/content/<%= contentKey %>/history">History</a>
+  </div>
+</form>
+
+<%- include('../partials/dashboard-close') %>

@@ -1,0 +1,66 @@
+<%#
+  What this account's credits are, where they came from, and how to add more.
+
+  The ledger is shown because a page about credits that cannot say where yours
+  went is a page that generates questions.
+%>
+<%- include('../partials/head', { title: 'Credits', stylesheet: '/css/dashboard.css' }) %>
+<%- include('../partials/dashboard-open', {
+  active: 'account',
+  title: 'Credits',
+  subtitle: credits === 1 ? '1 credit' : `${credits} credits`,
+}) %>
+
+<%- include('../partials/account-tabs', { current: 'credits', hasBilling }) %>
+
+<section class="card max-w-[480px]">
+  <div class="card-head"><%- include('../partials/icon', { name: 'coins' }) %> Redeem a gift code</div>
+  <div class="card-body">
+    <% if (notice) { %>
+      <div class="notice notice-ok"><%- include('../partials/icon', { name: 'ok' }) %><span><%= notice %></span></div>
+    <% } %>
+    <% if (error) { %>
+      <%# A refusal is worth reading once. Left on the page it becomes furniture,
+          and the next refusal is easy to miss because a message was already
+          there. The success keeps its place, because it names a new balance. %>
+      <div class="notice notice-error" role="alert" data-dismiss-after="6000"><%- include('../partials/icon', { name: 'warn' }) %><span><%= error %></span></div>
+    <% } %>
+
+    <form method="post" action="/redeem" class="flex flex-wrap items-center gap-2">
+      <%# Tells the handler which page to render back, since both forms post here. %>
+      <input type="hidden" name="from" value="dashboard" />
+      <label class="sr-only" for="code">Gift code</label>
+      <input class="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+             id="code" name="code" required autocomplete="off" placeholder="LAUNCH50" />
+      <button type="submit" class="btn btn-primary">Redeem</button>
+    </form>
+  </div>
+</section>
+
+<section class="card mt-4">
+  <div class="card-head"><%- include('../partials/icon', { name: 'clock' }) %> Where your credits went</div>
+
+  <% if (entries.length === 0) { %>
+    <p class="card-empty">Nothing yet.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead>
+        <tr><th>When</th><th>What</th><th>Change</th><th>Note</th></tr>
+      </thead>
+      <tbody>
+        <% entries.forEach((entry) => { %>
+          <tr>
+            <td class="whitespace-nowrap text-slate-500"><%= entry.created_at %></td>
+            <td><%= entry.reason.replace(/_/g, ' ') %></td>
+            <td><%= entry.delta > 0 ? `+${entry.delta}` : entry.delta %></td>
+            <td class="text-slate-500"><%= entry.note ?? '' %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+
+<script type="module" src="/js/notices.js"></script>
+
+<%- include('../partials/dashboard-close') %>

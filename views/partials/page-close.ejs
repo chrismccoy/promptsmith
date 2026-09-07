@@ -1,0 +1,40 @@
+<%#
+  Closes the public shell.
+
+  One script, public/js/page.js, and it is an enhancement in both directions:
+  with scripting off the in-page links still work as ordinary hash links and the
+  button is never shown. Not app.js, which belongs to the review flow and
+  resolves editor element ids at load that a public page does not have.
+
+  `bare` drops both the script and the button it reveals. It is set by the
+  maintenance page, which is one short card with nothing to scroll and no
+  in-page links - so the script has no work to do there, and asking for it
+  during an outage that refuses /js/ puts a 503 in every visitor's console.
+%>
+        </main>
+
+        <footer class="page-foot<%= locals.bare ? ' page-foot-bare' : '' %>">
+          <% if (!locals.bare) { %>
+          <nav aria-label="More">
+            <a href="/pricing">Pricing</a>
+            <a href="/help">Help</a>
+            <a href="/questions">Questions</a>
+            <a href="/contact">Contact</a>
+          </nav>
+          <% } %>
+          <p class="m-0">
+            Promptsmith reads prompts and scores them. It never runs them.
+          </p>
+        </footer>
+
+        <% if (!locals.bare) { %>
+        <%- include('to-top') %>
+        <% } %>
+
+      </div>
+    </div>
+    <% if (!locals.bare) { %>
+    <script src="/js/page.js" defer></script>
+    <% } %>
+  </body>
+</html>

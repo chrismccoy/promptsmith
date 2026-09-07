@@ -1,0 +1,45 @@
+{
+  "name": "promptsmith",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Prompt quality analyzer: paste a prompt, get a structured 8-dimension scorecard.",
+  "type": "module",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "npm run build:css && node --watch bin/serve.js",
+    "prestart": "npm run build:css",
+    "start": "node bin/serve.js",
+    "build:css": "npm run build:css:clay && npm run build:css:dashboard",
+    "build:css:clay": "tailwindcss -i ./src/tailwind.css -o ./public/css/app.css --minify",
+    "build:css:dashboard": "tailwindcss -i ./src/dashboard.css -o ./public/css/dashboard.css --minify",
+    "watch:css": "npm run build:css && npm run watch:css:clay & npm run watch:css:dashboard",
+    "watch:css:clay": "tailwindcss -i ./src/tailwind.css -o ./public/css/app.css --watch",
+    "watch:css:dashboard": "tailwindcss -i ./src/dashboard.css -o ./public/css/dashboard.css --watch",
+    "db:init": "node scripts/init-db.js",
+    "db:seed": "node scripts/seed-demo.js",
+    "create-admin": "node scripts/create-admin.js",
+    "pretest": "npm run build:css",
+    "test": "node --test \"test/**/*.test.js\"",
+    "pretest:count": "npm run build:css",
+    "test:count": "node --test --test-reporter=./scripts/reporter.js \"test/**/*.test.js\"",
+    "maintenance": "node scripts/maintenance.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.0.3",
+    "dotenv": "^18.0.9",
+    "ejs": "^7.0.2",
+    "express": "^5.2.1",
+    "nodemailer": "^10.3.1",
+    "openai": "^7.45.1",
+    "stripe": "^23.0.1",
+    "zod": "^4.5.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.3",
+    "jsdom": "^25.0.1",
+    "tailwindcss": "^4.3.3"
+  }
+}

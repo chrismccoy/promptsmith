@@ -1,0 +1,35 @@
+<%#
+  The document head. `title` is required; every page passes one.
+%>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><%= title %> - Promptsmith</title>
+    <%# Private by default: only the public pages pass `indexable`, so a page
+        that forgets it stays out of an index rather than into one. That is the
+        safe direction for a default to fail in, and a test asserts every page
+        behind a session still carries the tag. %>
+    <% if (!locals.indexable) { %><meta name="robots" content="noindex" /><% } %>
+    <%# A page waiting on work asks to come back; every other page passes nothing
+        and gets nothing. Unescaped because this is markup the route composed -
+        never anything a request supplied. %>
+    <%- locals.headExtra ?? '' %>
+    <%# Clay by default, so the three review pages need no local; every dashboard
+        page passes /css/dashboard.css. No page loads both. %>
+    <link rel="stylesheet" href="<%= locals.stylesheet ?? '/css/app.css' %>" />
+    <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css" />
+    <%# Both faces belong to clay. dashboard.css names neither, so preloading
+        them everywhere fetched two files at high priority on every signed-in
+        page and never drew a glyph with them. The stylesheet a page asked for
+        is the only thing that has to be consulted to know which it is. %>
+    <% if ((locals.stylesheet ?? '/css/app.css') === '/css/app.css') { %>
+      <link rel="preload" href="/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin />
+      <link rel="preload" href="/fonts/baloo-2-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <% } %>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%238B5CF6'/><path fill='%23fff' d='M8 6h11l5 5v15H8V6Zm10 2.4V12h3.6L18 8.4ZM11 15h10v2.2H11V15Zm0 4.6h7v2.2h-7v-2.2Z'/></svg>"
+    />
+  </head>

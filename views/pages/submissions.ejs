@@ -1,0 +1,45 @@
+<%#
+  Every submission this account has made.
+
+  It exists so somebody who submitted three prompts and closed the tab can find
+  them again - which is the whole reason a submission is a row rather than a
+  held-open request.
+%>
+<%- include('../partials/head', { title: 'Submissions', stylesheet: '/css/dashboard.css' }) %>
+<%- include('../partials/dashboard-open', {
+  active: 'submit',
+  title: 'Submissions',
+  subtitle: rows.length === 1 ? '1 submission' : `${rows.length} submissions`,
+}) %>
+
+<p class="mb-3.5"><a class="btn btn-primary" href="/submit">Submit a prompt</a></p>
+
+<section class="card">
+  <% if (rows.length === 0) { %>
+    <p class="card-empty">Nothing submitted yet.</p>
+  <% } else { %>
+    <table class="data-table">
+      <thead>
+        <tr><th>Prompt</th><th>State</th><th>Submitted</th><th><span class="sr-only">Actions</span></th></tr>
+      </thead>
+      <tbody>
+        <% rows.forEach((row) => { %>
+          <tr>
+            <td class="max-w-[420px] truncate text-slate-700"><%= row.prompt %></td>
+            <td>
+              <span class="pill <%= row.state === 'done' ? 'pill-green' : (row.state === 'failed' ? 'pill-amber' : '') %>">
+                <%= row.state === 'pending' || row.state === 'running' ? 'working' : row.state %>
+              </span>
+            </td>
+            <td class="whitespace-nowrap text-slate-500"><%= row.created_at %></td>
+            <td class="text-right">
+              <a class="btn btn-primary btn-sm" href="/submissions/<%= row.public_id %>">Open</a>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+
+<%- include('../partials/dashboard-close') %>

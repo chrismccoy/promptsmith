@@ -1,0 +1,61 @@
+<%#
+  Creating or editing a gift code.
+
+  The code text is readonly when editing: people are already holding it, and
+  renaming it would break every copy that has been handed out. The route
+  discards the field regardless - this only stops the form implying otherwise.
+%>
+<%- include('../partials/head', { title: 'Gift code', stylesheet: '/css/dashboard.css' }) %>
+<%- include('../partials/dashboard-open', {
+  active: 'gift-codes',
+  title: editing ? 'Edit a gift code' : 'New gift code',
+  subtitle: editing ? values.code : 'Anyone signed in can redeem it once.',
+}) %>
+
+<% if (error) { %>
+  <div class="notice notice-error" role="alert"><%- include('../partials/icon', { name: 'warn' }) %><span><%= error %></span></div>
+<% } %>
+
+<section class="card max-w-[480px]">
+  <div class="card-body">
+    <form method="post" action="<%= editing ? `/admin/gift-codes/${values.code}` : '/admin/gift-codes' %>">
+      <label class="field-label" for="code">Code</label>
+      <input class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" id="code" name="code" value="<%= values.code %>"
+             <%- editing ? 'readonly' : 'required' %> autocomplete="off" />
+
+      <label class="field-label mt-3" for="grant_amount">Credits granted</label>
+      <input class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" id="grant_amount" name="grant_amount" type="number" min="1"
+             value="<%= values.grant_amount %>" required />
+
+      <label class="field-label mt-3" for="max_redemptions">Accounts that may redeem it</label>
+      <input class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" id="max_redemptions" name="max_redemptions" type="number" min="1"
+             value="<%= values.max_redemptions %>" />
+      <p class="help">Leave empty for unlimited. Each account may still redeem it only once.</p>
+
+      <label class="field-label mt-3" for="expires_at">Expires</label>
+      <input class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" id="expires_at" name="expires_at" type="date" value="<%= values.expires_at %>" />
+      <p class="help">Leave empty for never. A code is usable for all of its expiry day.</p>
+
+      <%# One kind today. The select exists so that adding a second is a value in
+          domain/gift-codes.js rather than a new control here. %>
+      <label class="field-label mt-3" for="grant_kind">Grants</label>
+      <select class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" id="grant_kind" name="grant_kind">
+        <% kinds.forEach((kind) => { %>
+          <option value="<%= kind %>" <%- values.grant_kind === kind ? 'selected' : '' %>><%= kind %></option>
+        <% }) %>
+      </select>
+
+      <label class="mt-3 flex items-center gap-2">
+        <input type="checkbox" name="enabled" <%- values.enabled ? 'checked' : '' %> />
+        <span>Live</span>
+      </label>
+
+      <div class="mt-4 flex gap-2">
+        <button type="submit" class="btn btn-primary"><%= editing ? 'Save' : 'Create' %></button>
+        <a class="btn btn-quiet" href="/admin/gift-codes">Cancel</a>
+      </div>
+    </form>
+  </div>
+</section>
+
+<%- include('../partials/dashboard-close') %>

@@ -1,0 +1,43 @@
+<%#
+  Confirming that a row leaves the form.
+
+  It carries every field of the editor as a hidden input, so answering the
+  question does not throw away the edits made before it was asked. Nothing here
+  writes: removing a plan changes the form, and only Save changes the page.
+%>
+<%- include('../partials/head', { title: 'Remove a row', stylesheet: '/css/dashboard.css' }) %>
+<%- include('../partials/dashboard-open', {
+  active: 'content',
+  title: `Remove this ${kind}?`,
+  subtitle: 'Nothing is saved until you save the page.',
+}) %>
+
+<section class="card max-w-[640px]">
+  <div class="card-body">
+    <p class="m-0 text-sm text-slate-700">
+      <strong><%= name %></strong> leaves the editor. Nothing is saved until you
+      save the page, and every earlier version of it stays readable in the
+      history either way.
+      <% if (list === 'plans') { %>
+        If you only want this plan off the pricing page, go back and untick
+        "Show this plan on the pricing page" instead: a switched-off plan keeps
+        its price and its features.
+      <% } %>
+    </p>
+
+    <form method="post" action="<%= action %>" class="mt-4 flex flex-wrap items-center gap-2.5">
+      <% Object.keys(values).forEach((name) => { %>
+        <% if (name !== 'confirm') { %>
+          <input type="hidden" name="<%= name %>" value="<%= values[name] %>" />
+        <% } %>
+      <% }) %>
+      <button type="submit" class="btn btn-danger" name="confirm" value="yes">Yes, remove it</button>
+      <%# Back to the editor with these same values, so cancelling does not mean
+          losing the edits made before the question was asked. %>
+      <button type="submit" class="btn btn-quiet"
+              formaction="/admin/content/<%= contentKey %>/edit">Keep it</button>
+    </form>
+  </div>
+</section>
+
+<%- include('../partials/dashboard-close') %>
