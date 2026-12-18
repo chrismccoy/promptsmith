@@ -1,6 +1,6 @@
-import { guard } from './guard.js';
-import { newPasswordToken } from '../lib/tokens.js';
-import { toSqliteDatetime } from '../lib/sqlite-time.js';
+import { guard } from "./guard.js";
+import { newPasswordToken } from "../lib/tokens.js";
+import { toSqliteDatetime } from "../lib/sqlite-time.js";
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
@@ -16,7 +16,8 @@ const SELECT_USABLE = `
   WHERE token = ? AND used_at IS NULL AND expires_at > ?
 `;
 
-const MARK_USED = 'UPDATE password_tokens SET used_at = ? WHERE token = ? AND used_at IS NULL';
+const MARK_USED =
+  "UPDATE password_tokens SET used_at = ? WHERE token = ? AND used_at IS NULL";
 
 const SELECT_OUTSTANDING = `
   SELECT token, kind FROM password_tokens
@@ -29,7 +30,6 @@ const SELECT_OUTSTANDING = `
 const REVOKE_FOR_USER = `
   UPDATE password_tokens SET used_at = ? WHERE user_id = ? AND used_at IS NULL
 `;
-
 
 export function createPasswordTokensRepository(
   db,
@@ -45,11 +45,11 @@ export function createPasswordTokensRepository(
     return toSqliteDatetime(now());
   }
 
-  const outstandingLink = guard('read an outstanding link', (userId) =>
+  const outstandingLink = guard("read an outstanding link", (userId) =>
     selectOutstanding.get(userId, stamp()),
   );
 
-  const mint = guard('mint a password token', (userId, kind) => {
+  const mint = guard("mint a password token", (userId, kind) => {
     const token = newPasswordToken();
     const expiresAt = new Date(now().getTime() + tokenDays() * MS_PER_DAY);
     insertToken.run(token, userId, kind, toSqliteDatetime(expiresAt));
@@ -64,7 +64,9 @@ export function createPasswordTokensRepository(
     return { userId: row.user_id, kind: row.kind };
   });
 
-  const consume = guard('consume a password token', (token) => useOnce.immediate(token));
+  const consume = guard("consume a password token", (token) =>
+    useOnce.immediate(token),
+  );
 
   const spendAndApply = db.transaction((token, apply) => {
     const spent = useOnce(token);
@@ -72,27 +74,28 @@ export function createPasswordTokensRepository(
     return apply(spent);
   });
 
-  const consumeWith = guard('consume a password token', (token, apply) =>
+  const consumeWith = guard("consume a password token", (token, apply) =>
     spendAndApply.immediate(token, apply),
   );
 
-  const kindOf = guard('read a password token', (token) => {
+  const kindOf = guard("read a password token", (token) => {
     const row = selectUsable.get(token, stamp());
     return row ? { userId: row.user_id, kind: row.kind } : null;
   });
 
   const outstandingFor = guard(
-    'read password tokens',
+    "read password tokens",
     (userId) => outstandingLink(userId)?.kind ?? null,
   );
 
   const linkFor = guard(
-    'read password tokens',
+    "read password tokens",
     (userId) => outstandingLink(userId)?.token ?? null,
   );
 
-  const revokeFor = guard('revoke password tokens', (userId) =>
-    revokeRows.run(stamp(), userId).changes,
+  const revokeFor = guard(
+    "revoke password tokens",
+    (userId) => revokeRows.run(stamp(), userId).changes,
   );
 
   return {

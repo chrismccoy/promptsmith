@@ -1,13 +1,18 @@
-import { Router } from 'express';
-import { MIN_PASSWORD_LENGTH } from '../../domain/policy.js';
-import { SESSION_COOKIE, sessionCookieOptions, notFound } from '../guards.js';
-import { hashPassword } from '../../lib/password.js';
+import { Router } from "express";
+import { MIN_PASSWORD_LENGTH } from "../../domain/policy.js";
+import { SESSION_COOKIE, sessionCookieOptions, notFound } from "../guards.js";
+import { hashPassword } from "../../lib/password.js";
 
-export function createCredentialsRouter({ auth, users, passwordTokens, config }) {
+export function createCredentialsRouter({
+  auth,
+  users,
+  passwordTokens,
+  config,
+}) {
   const router = Router();
 
   function render(res, token, account, kind, error = null) {
-    return res.status(200).render('pages/set-password', {
+    return res.status(200).render("pages/set-password", {
       token,
       email: account.email,
       kind,
@@ -16,18 +21,18 @@ export function createCredentialsRouter({ auth, users, passwordTokens, config })
     });
   }
 
-  router.get('/set-password/:token', (req, res) => {
+  router.get("/set-password/:token", (req, res) => {
     const link = peek(req.params.token);
     if (!link) return notFound(res);
 
     return render(res, req.params.token, link.account, link.kind);
   });
 
-  router.post('/set-password/:token', async (req, res) => {
+  router.post("/set-password/:token", async (req, res) => {
     const link = peek(req.params.token);
     if (!link) return notFound(res);
 
-    const password = String(req.body?.password ?? '');
+    const password = String(req.body?.password ?? "");
     if (password.length < MIN_PASSWORD_LENGTH) {
       return render(
         res,
@@ -47,7 +52,7 @@ export function createCredentialsRouter({ auth, users, passwordTokens, config })
     if (!outcome) return notFound(res);
 
     res.cookie(SESSION_COOKIE, outcome.token, sessionCookieOptions(config));
-    return res.redirect('/');
+    return res.redirect("/");
   });
 
   function peek(token) {

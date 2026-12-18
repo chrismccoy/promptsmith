@@ -5,6 +5,7 @@ Paste a system prompt, an agent instruction, or a prompt template, and get a str
 # Features
 
 - **The public site**
+
   - A front page anyone can reach without an account, in clay, at `/`; the signed-in editor lives one step inside at `/review`
   - A visitor with a session asking for `/` is redirected to the editor, so one URL always means one thing
   - The front page's box is real: paste a prompt with no account and press the button
@@ -28,6 +29,7 @@ Paste a system prompt, an agent instruction, or a prompt template, and get a str
   - Public pages ask to be indexed; every page behind a session is `noindex`, and that is the default a page gets by saying nothing
 
 - **Prompt review**
+
   - Paste a prompt, drop a file on the page, or upload one
   - Accepts plain-text formats: `.txt`, `.md`, `.mdx`, `.prompt`, `.json`, `.yaml`, `.toml`, `.xml`, `.csv`, `.log`, `.tpl`, `.jinja`, `.j2`
   - Live character count against the configured limit, with the submit button disabled past it
@@ -37,6 +39,7 @@ Paste a system prompt, an agent instruction, or a prompt template, and get a str
   - The submitted prompt is sent as inert data between markers; instructions inside it are reported, never followed
 
 - **What a review returns**
+
   - An overall score out of ten, a letter grade A-F, and a level: Novice, Intermediate, Advanced or Expert
   - Eight scored dimensions: Structure & Decomposition, Constraint Design, Input Handling & Adversarial Robustness, Output Contract, Scale Coherence, Example / Verification Strategy, Failure Mode Coverage, Efficiency & Cognitive Load
   - Every dimension carries a score, a level, quoted evidence from the prompt, an explanation, and an improvement
@@ -51,6 +54,7 @@ Paste a system prompt, an agent instruction, or a prompt template, and get a str
   - Every response is held to a published contract before it leaves the server
 
 - **History and the trash**
+
   - Every review you run is stored and listed, newest first
   - Paginated, with the rows-per-page an administrator can change
   - Search the prompt text; a term containing `%` or `_` is matched literally
@@ -71,6 +75,7 @@ Paste a system prompt, an agent instruction, or a prompt template, and get a str
   - Deleting a review does not refund the credit it cost
 
 - **Dashboard submission**
+
   - Submit a prompt from the dashboard and get one URL that becomes the result link when it finishes
   - The work outlives the request: a reload does not submit twice, a gateway timeout does not lose it, and closing the tab does not throw it away
   - The waiting page comes back on its own with a meta refresh, and stops the moment there is nothing left to wait for - no script, so it works with JavaScript off
@@ -85,6 +90,7 @@ Paste a system prompt, an agent instruction, or a prompt template, and get a str
   - Two evaluations run at a time; the rest wait their turn rather than opening a provider call each
 
 - **Revisions**
+
   - Revise a review: the editor opens with its prompt, and the result records what it came from
   - The overall score against the previous version, stated as a number and as a word
   - Per-dimension movement; a dimension that became scoreable says so rather than inventing a difference
@@ -97,6 +103,7 @@ Paste a system prompt, an agent instruction, or a prompt template, and get a str
   - A shared link never exposes the chain
 
 - **Prompt library**
+
   - Save a prompt with a name; edit or remove it later
   - Free and unmetered: no credit cost, no cap, and it all works at a zero balance
   - A short draft saves even though it is too short to submit - a library is where a prompt is built up
@@ -110,6 +117,7 @@ Paste a system prompt, an agent instruction, or a prompt template, and get a str
   - A revision does not inherit that link; the chain tells that story instead
 
 - **Sharing and export**
+
   - A permalink for every review, reachable and reloadable
   - Mint a share link anyone can open without signing in
   - The share control states plainly that the link exposes the prompt, not just the score
@@ -123,12 +131,14 @@ Paste a system prompt, an agent instruction, or a prompt template, and get a str
   - Share links are built from a configured public URL when one is set
 
 - **Your dashboard**
+
   - Every account has one, at `/dashboard`: the balance and what it has done, evaluations and what is in the trash, the library's size, the average score and when it was last added to, the five most recent evaluations, and a door to every page the rail can reach
   - Those doors are read from the rail's own configuration, so a page added there appears here and the two cannot drift
   - The site's own overview is a separate thing, at `/admin`, and is called "Site overview" so the word dashboard means one page
   - Reached from everywhere: the dashboard rail, the clay rail in the review flow, and the public header once you are signed in
 
 - **Accounts and sessions**
+
   - Email and password sign-in, with scrypt hashing and no native dependency
   - Opaque session tokens stored server-side; revoking one means deleting its row
   - Sessions expire, and expiry is enforced in the query rather than checked afterwards
@@ -139,6 +149,7 @@ Paste a system prompt, an agent instruction, or a prompt template, and get a str
   - Registration grants a configurable number of starting credits
 
 - **Credits**
+
   - One credit per evaluation
   - Reserve-then-settle: the balance check and the debit happen in one transaction, so two requests cannot spend the same credit
   - A provider failure refunds the credit, leaving both the debit and its reversal on the record
@@ -149,6 +160,7 @@ Paste a system prompt, an agent instruction, or a prompt template, and get a str
   - Token counts and the model used are recorded per evaluation; absent usage is recorded as unknown, not zero
 
 - **Gift codes**
+
   - An administrator creates a code that grants credits; a signed-in user redeems it
   - Redeemable from the review flow or from the account's credits page
   - One account may redeem a given code once, enforced by the database rather than by a check
@@ -165,6 +177,7 @@ Paste a system prompt, an agent instruction, or a prompt template, and get a str
   - The account's credits page shows its own ledger - what arrived, what was spent, and why
 
 - **Email**
+
   - Invites and password resets are sent, not copied out of a table by hand
   - Configurable SMTP, including a local relay on `127.0.0.1:25`; everything in `.env`, nothing in the settings table, because an SMTP password is a secret and the settings table is written by a web form
   - Off by default: a deployment starts silent and is switched on deliberately
@@ -175,6 +188,7 @@ Paste a system prompt, an agent instruction, or a prompt template, and get a str
   - The settings page reports the configured transport and offers no way to change it
 
 - **Investigations**
+
   - An administrator can open a bounded grant to read one account's prompt library and submissions, from that account's own page
   - Not a lock, and the app says so on the page: an administrator has the database file, so what this records is that looking was deliberate and that a reason was stated
   - Two fields, because one cannot serve two audiences - a category from a closed set, which the account is shown, and a free-text note for the operator's record, which it never is
@@ -187,6 +201,7 @@ Paste a system prompt, an agent instruction, or a prompt template, and get a str
   - The record outlives the administrator who wrote it: deleting the account leaves the row with nobody named
 
 - **Administration**
+
   - A dashboard of sitewide figures: accounts, credits issued, spent and outstanding, prompts submitted, stored, in trash, activity in the last seven days, and the average score
   - A users table showing, per account: registration date, role, balance, credits granted and used, prompts submitted, reviews stored and trashed, average score and last active
   - "Submitted" is counted from the ledger, so it stays true after a review is deleted
@@ -211,6 +226,7 @@ Paste a system prompt, an agent instruction, or a prompt template, and get a str
   - Bootstrap the first administrator from the command line
 
 - **Maintenance**
+
   - Take the service down deliberately from the settings page, or with `npm run maintenance -- on`
   - Visitors get a 503 with `Retry-After` and the operator's own message, never a 200: the public pages ask to be indexed, and a 200 maintenance page is one a crawler will store and serve in place of the real page
   - Administrators are not stopped. They see the whole application with a banner saying it is on, carrying a one-press switch to turn it off
@@ -222,6 +238,7 @@ Paste a system prompt, an agent instruction, or a prompt template, and get a str
   - Nobody is signed out, and turning it off restores everything without a restart
 
 - **Page content**
+
   - Every word on the six public documents is edited from `/admin/content`: the front page, pricing, questions, help, contact, and the not-found page. A save is live on the next request, with no restart
   - Each editor is one part per screen rather than one long form, with links across the top. A page whose document fits one screen gets no strip
   - A save from one part writes the whole document: the fields the part does not show travel as hidden inputs, because a form submits only what it renders
@@ -241,6 +258,7 @@ Paste a system prompt, an agent instruction, or a prompt template, and get a str
   - `/start` is the one public page still carrying its copy in code
 
 - **Payments**
+
   - Subscribing is settled by a webhook, never by the browser coming back. Closing the tab on Stripe's confirmation page loses nothing: the credits are granted when Stripe reports the invoice paid, whenever that arrives
   - Card details never reach this server. Checkout and the card itself live on Stripe's own pages, and there is no column anywhere in this database for a number, a last four or a brand
   - The amount is built from the plan an administrator edits in `/admin/content`, not from a Stripe price catalogue and not from anything a person can type. One editing surface, so there is nothing that can disagree with the page a customer read
@@ -266,6 +284,7 @@ Paste a system prompt, an agent instruction, or a prompt template, and get a str
   - A deployment with no keys offers none of it, and that is the default. The webhook is not a route that refuses, it is a route that does not exist, and neither is the rail link, the tab, or the button
 
 - **Settings**
+
   - Open signups on or off
   - Starting credits for a new account
   - Longest prompt accepted
@@ -290,6 +309,7 @@ Paste a system prompt, an agent instruction, or a prompt template, and get a str
   - The API key, database path, host, port and proxy setting are never settable from the web
 
 - **Security and privacy**
+
   - Every page and endpoint requires a session except the public site (the front page, `/start`, pricing, help, questions and contact), plus the health check, the client config, sign-in, signup while it is open, a set-password link and a shared link. Two public routes accept a POST: the front page's box, which holds a prompt, and the contact form
   - A prompt held for a visitor with no account is addressed by a token in an httpOnly cookie, never by anything in a URL, and is destroyed the first time it is read
   - Reads are scoped to their owner. Administrators can read another account's reviews, and cannot read their prompt library or their submissions - a review is a record, a draft is unfinished thinking, and reading one is auditing where reading the other is not
@@ -307,6 +327,7 @@ Paste a system prompt, an agent instruction, or a prompt template, and get a str
   - The server binds loopback by default and warns when bound wider
 
 - **Design**
+
   - Two design systems, and no page renders both - enforced by a test that reads both built stylesheets and refuses any page using a class the other system owns
   - A refused gift code takes itself off the page after a few seconds; a success, which names a new balance, stays
   - The note about pasted text being inert appears only where a prompt is pasted
@@ -319,6 +340,7 @@ Paste a system prompt, an agent instruction, or a prompt template, and get a str
   - Self-hosted fonts and a vendored icon set; nothing is fetched from a third party
 
 - **Reading and printing**
+
   - A way back to the top appears once a page has been scrolled, on the public pages and in the review flow
   - In-page links scroll rather than jump, and leave no hash behind, so copying the address gives the page rather than somebody else's scroll position
   - Printing a report opens everything the screen folds away: the prompt it was made from and the note under each of the eight dimensions. Two mechanisms, so neither a browser without `::details-content` nor one without scripting loses them

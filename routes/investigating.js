@@ -1,5 +1,5 @@
 export function grantsFor(req, investigations) {
-  return req.user?.role === 'admin' ? investigations.openFor(req.user.id) : [];
+  return req.user?.role === "admin" ? investigations.openFor(req.user.id) : [];
 }
 
 export function grantOver(req, ownerId, grants) {
@@ -11,7 +11,7 @@ export function bannerFor(grant, ownerId, users) {
   if (!grant) return { investigation: null };
   return {
     investigation: {
-      subject: users.findById(ownerId)?.email ?? 'another account',
+      subject: users.findById(ownerId)?.email ?? "another account",
       expiresAt: grant.expires_at,
     },
   };

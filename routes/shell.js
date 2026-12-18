@@ -1,6 +1,12 @@
-import { NAV_GROUPS, visibleLinks } from '../config/navigation.js';
+import { NAV_GROUPS, visibleLinks } from "../config/navigation.js";
 
-export function shellLocals({ credits, repository, prompts, refunds, checkout = null }) {
+export function shellLocals({
+  credits,
+  repository,
+  prompts,
+  refunds,
+  checkout = null,
+}) {
   const features = Object.freeze({ payments: Boolean(checkout) });
 
   return (req, res, next) => {
@@ -14,7 +20,9 @@ export function shellLocals({ credits, repository, prompts, refunds, checkout = 
           history: repository.countEvaluations(owner),
           trash: repository.countTrashed(owner),
           prompts: prompts.countForUser(req.user.id),
-          ...(req.user.role === 'admin' ? { refunds: refunds.countPending() } : {}),
+          ...(req.user.role === "admin"
+            ? { refunds: refunds.countPending() }
+            : {}),
         };
       }
       return counts;

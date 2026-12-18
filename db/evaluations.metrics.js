@@ -1,4 +1,4 @@
-import { guard } from './guard.js';
+import { guard } from "./guard.js";
 
 const SELECT_USER_TOTALS = `
   SELECT
@@ -36,9 +36,6 @@ const SELECT_SITE_EVALUATIONS = `
   FROM evaluations
 `;
 
-
-
-
 export function createEvaluationsMetrics(db) {
   const selectUserTotals = db.prepare(SELECT_USER_TOTALS);
   const selectTotalsFor = db.prepare(SELECT_TOTALS_FOR);
@@ -54,18 +51,20 @@ export function createEvaluationsMetrics(db) {
   }
   const selectSiteEvaluations = db.prepare(SELECT_SITE_EVALUATIONS);
 
-  const userTotals = guard('read account totals', () =>
-    new Map(
-      selectUserTotals.all().map((row) => [row.user_id, totalsFrom(row)]),
-    ),
+  const userTotals = guard(
+    "read account totals",
+    () =>
+      new Map(
+        selectUserTotals.all().map((row) => [row.user_id, totalsFrom(row)]),
+      ),
   );
 
-  const userTotalsFor = guard('read account totals', (userId) => {
+  const userTotalsFor = guard("read account totals", (userId) => {
     const row = selectTotalsFor.get(userId);
     return row.rows > 0 ? totalsFrom(row) : undefined;
   });
 
-  const evaluationSiteTotals = guard('read site totals', () => {
+  const evaluationSiteTotals = guard("read site totals", () => {
     const row = selectSiteEvaluations.get();
     return {
       stored: row.stored,

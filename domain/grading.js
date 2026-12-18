@@ -3,19 +3,19 @@ import {
   TIERS,
   NOT_APPLICABLE_LEVEL,
   clampScore,
-} from './taxonomy.js';
+} from "./taxonomy.js";
 
 export const GRADE_THRESHOLDS = Object.freeze([
-  Object.freeze({ min: 9.0, grade: 'A' }),
-  Object.freeze({ min: 8.0, grade: 'B' }),
-  Object.freeze({ min: 7.0, grade: 'C' }),
-  Object.freeze({ min: 6.0, grade: 'D' }),
-  Object.freeze({ min: 0, grade: 'F' }),
+  Object.freeze({ min: 9.0, grade: "A" }),
+  Object.freeze({ min: 8.0, grade: "B" }),
+  Object.freeze({ min: 7.0, grade: "C" }),
+  Object.freeze({ min: 6.0, grade: "D" }),
+  Object.freeze({ min: 0, grade: "F" }),
 ]);
 
 export function letterGradeFor(score) {
   const match = GRADE_THRESHOLDS.find((threshold) => score >= threshold.min);
-  return match ? match.grade : 'F';
+  return match ? match.grade : "F";
 }
 
 export function tierForScore(score) {
@@ -47,7 +47,11 @@ export const NA_NEUTRAL_SCORE = 5;
 
 export function normalizeDimension(dimension) {
   if (dimension.level === NOT_APPLICABLE_LEVEL) {
-    return { ...dimension, level: NOT_APPLICABLE_LEVEL, score: NA_NEUTRAL_SCORE };
+    return {
+      ...dimension,
+      level: NOT_APPLICABLE_LEVEL,
+      score: NA_NEUTRAL_SCORE,
+    };
   }
   const score = clampScore(dimension.score);
   return { ...dimension, level: tierForScore(score), score };

@@ -1,7 +1,13 @@
-import { z } from 'zod';
-import { GRADE_THRESHOLDS } from './grading.js';
-import { STRUCTURAL_RISK_KINDS } from './model-output.js';
-import { DIMENSION_KEYS, TIERS, LEVELS, SCORE_MIN, SCORE_MAX } from './taxonomy.js';
+import { z } from "zod";
+import { GRADE_THRESHOLDS } from "./grading.js";
+import { STRUCTURAL_RISK_KINDS } from "./model-output.js";
+import {
+  DIMENSION_KEYS,
+  TIERS,
+  LEVELS,
+  SCORE_MIN,
+  SCORE_MAX,
+} from "./taxonomy.js";
 import {
   dimensionShape,
   strengthShape,
@@ -9,22 +15,19 @@ import {
   topImprovementShape,
   structuralRiskShape,
   overallShape,
-} from './shapes.js';
-
-
-
+} from "./shapes.js";
 
 export const EVALUATION_RESPONSE_FIELDS = Object.freeze([
-  'public_id',
-  'overall',
-  'dimensions',
-  'strengths',
-  'risks',
-  'top_improvement',
-  'structural_risks',
+  "public_id",
+  "overall",
+  "dimensions",
+  "strengths",
+  "risks",
+  "top_improvement",
+  "structural_risks",
 ]);
 
-export const STORED_ONLY_FIELDS = Object.freeze(['created_at', 'prompt']);
+export const STORED_ONLY_FIELDS = Object.freeze(["created_at", "prompt"]);
 
 const textSchema = z.string().min(1);
 const snippetSchema = z.string();
@@ -52,9 +55,15 @@ export const evaluationResponseSchema = z
     dimensions: z.array(apiDimensionSchema).length(DIMENSION_KEYS.length),
     strengths: z.array(strengthShape({ text: textSchema })),
     risks: z.array(riskShape({ text: textSchema })),
-    top_improvement: topImprovementShape({ text: textSchema, snippet: snippetSchema }),
+    top_improvement: topImprovementShape({
+      text: textSchema,
+      snippet: snippetSchema,
+    }),
     structural_risks: z.array(
-      structuralRiskShape({ kind: z.enum(STRUCTURAL_RISK_KINDS), text: textSchema }),
+      structuralRiskShape({
+        kind: z.enum(STRUCTURAL_RISK_KINDS),
+        text: textSchema,
+      }),
     ),
   })
   .strict();

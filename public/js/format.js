@@ -1,7 +1,7 @@
 export const MARKET = Object.freeze({
-  locale: 'en-US',
-  symbol: '$',
-  currency: 'usd',
+  locale: "en-US",
+  symbol: "$",
+  currency: "usd",
 });
 
 export const DISPLAY_LOCALE = MARKET.locale;

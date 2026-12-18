@@ -1,8 +1,9 @@
-import { guard } from './guard.js';
+import { guard } from "./guard.js";
 
 const MAX_DEPTH = 50;
 
-const LINE_COLUMNS = 'id, public_id, overall_score, grade, tier, created_at, deleted_at';
+const LINE_COLUMNS =
+  "id, public_id, overall_score, grade, tier, created_at, deleted_at";
 
 const SELECT_ANCESTORS = `
   WITH RECURSIVE line(id, depth) AS (
@@ -32,8 +33,6 @@ const SELECT_CHILDREN = `
    ORDER BY child.id DESC
 `;
 
-
-
 export function createEvaluationsRevisions(db) {
   const selectAncestors = db.prepare(SELECT_ANCESTORS);
   const selectChildren = db.prepare(SELECT_CHILDREN);
@@ -48,7 +47,10 @@ export function createEvaluationsRevisions(db) {
     (id, userId) => {
       const rows = selectAncestors.all({ id, userId, maxDepth: MAX_DEPTH + 1 });
       const truncated = rows.length > MAX_DEPTH;
-      return { line: truncated ? rows.slice(rows.length - MAX_DEPTH) : rows, truncated };
+      return {
+        line: truncated ? rows.slice(rows.length - MAX_DEPTH) : rows,
+        truncated,
+      };
     },
   );
 

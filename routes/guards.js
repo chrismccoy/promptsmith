@@ -1,24 +1,24 @@
-import { contentDefaults } from '../domain/content/index.js';
+import { contentDefaults } from "../domain/content/index.js";
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
-export const SESSION_COOKIE = 'sid';
+export const SESSION_COOKIE = "sid";
 
 export function sessionCookieOptions(config) {
   return {
     httpOnly: true,
-    sameSite: 'lax',
+    sameSite: "lax",
     secure: config.session.cookieSecure,
     maxAge: config.session.days * MS_PER_DAY,
-    path: '/',
+    path: "/",
   };
 }
 
 export function readCookie(header, name) {
-  if (typeof header !== 'string' || !header) return null;
+  if (typeof header !== "string" || !header) return null;
 
-  for (const part of header.split(';')) {
-    const index = part.indexOf('=');
+  for (const part of header.split(";")) {
+    const index = part.indexOf("=");
     if (index === -1) continue;
     if (part.slice(0, index).trim() === name) {
       try {
@@ -43,29 +43,31 @@ export function sessionMiddleware(auth) {
 }
 
 function refuseAnonymous(req, res, api) {
-  if (api) return res.status(401).json({ error: 'Sign in to continue.' });
-  return res.redirect(`/login?next=${encodeURIComponent(req.originalUrl ?? '/')}`);
+  if (api) return res.status(401).json({ error: "Sign in to continue." });
+  return res.redirect(
+    `/login?next=${encodeURIComponent(req.originalUrl ?? "/")}`,
+  );
 }
 
 export function seeOther(res, path) {
   return res.redirect(303, path);
 }
 
-export function notFound(res, { api = false, message = 'Not found.' } = {}) {
+export function notFound(res, { api = false, message = "Not found." } = {}) {
   if (api) return res.status(404).json({ error: message });
   res.locals.notFound ??= contentDefaults().notFound;
-  return res.status(404).render('pages/404');
+  return res.status(404).render("pages/404");
 }
 
 export function notFoundLocals({ content }) {
   return (_req, res, next) => {
-    res.locals.notFound = content.read('notFound');
+    res.locals.notFound = content.read("notFound");
     next();
   };
 }
 
 export function confirmed(req) {
-  return req.body?.confirm === 'yes';
+  return req.body?.confirm === "yes";
 }
 
 export function requireUser({ api = false } = {}) {
@@ -78,7 +80,7 @@ export function requireUser({ api = false } = {}) {
 export function requireAdmin({ api = false } = {}) {
   return (req, res, next) => {
     if (!req.user) return refuseAnonymous(req, res, api);
-    if (req.user.role !== 'admin') return notFound(res, { api });
+    if (req.user.role !== "admin") return notFound(res, { api });
     return next();
   };
 }

@@ -1,8 +1,6 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-import { OPENAI_MODELS } from './models.js';
-
-
+import { OPENAI_MODELS } from "./models.js";
 
 export const SETTING_SCHEMAS = Object.freeze({
   open_signups: z.boolean(),
@@ -29,44 +27,44 @@ export const SETTING_SCHEMAS = Object.freeze({
   mail_credentials: z.boolean(),
   mail_analysis: z.boolean(),
   mail_payments: z.boolean(),
-  mail_operator: z.union([z.literal(''), z.email()]),
-  mail_from: z.union([z.literal(''), z.email()]),
+  mail_operator: z.union([z.literal(""), z.email()]),
+  mail_from: z.union([z.literal(""), z.email()]),
   mail_from_name: z
     .string()
     .max(80)
-    .regex(/^[^\r\n]*$/, 'The sender name cannot contain a line break.'),
-  checkout_mode: z.enum(['hosted']),
+    .regex(/^[^\r\n]*$/, "The sender name cannot contain a line break."),
+  checkout_mode: z.enum(["hosted"]),
 });
 
 export const SETTING_INPUTS = Object.freeze({
-  open_signups: 'boolean',
-  allow_password_reset: 'boolean',
-  signup_credits: 'number',
-  max_prompt_chars: 'number',
-  rate_limit_window_ms: 'number',
-  rate_limit_max: 'number',
-  openai_model: 'choice',
-  items_per_page: 'number',
-  login_attempts: 'number',
-  login_window_ms: 'number',
-  password_token_days: 'number',
-  contact_rate_max: 'number',
-  contact_rate_window_ms: 'number',
-  reset_attempts: 'number',
-  reset_window_ms: 'number',
-  gift_attempts: 'number',
-  gift_window_ms: 'number',
-  maintenance_mode: 'boolean',
-  maintenance_message: 'string',
-  payments_live: 'boolean',
-  checkout_mode: 'choice',
-  mail_enabled: 'boolean',
-  mail_credentials: 'boolean',
-  mail_analysis: 'boolean',
-  mail_payments: 'boolean',
-  mail_operator: 'string',
-  mail_from: 'string',
-  mail_from_name: 'string',
+  open_signups: "boolean",
+  allow_password_reset: "boolean",
+  signup_credits: "number",
+  max_prompt_chars: "number",
+  rate_limit_window_ms: "number",
+  rate_limit_max: "number",
+  openai_model: "choice",
+  items_per_page: "number",
+  login_attempts: "number",
+  login_window_ms: "number",
+  password_token_days: "number",
+  contact_rate_max: "number",
+  contact_rate_window_ms: "number",
+  reset_attempts: "number",
+  reset_window_ms: "number",
+  gift_attempts: "number",
+  gift_window_ms: "number",
+  maintenance_mode: "boolean",
+  maintenance_message: "string",
+  payments_live: "boolean",
+  checkout_mode: "choice",
+  mail_enabled: "boolean",
+  mail_credentials: "boolean",
+  mail_analysis: "boolean",
+  mail_payments: "boolean",
+  mail_operator: "string",
+  mail_from: "string",
+  mail_from_name: "string",
 });
 
 export const SETTING_KEYS = Object.freeze(Object.keys(SETTING_SCHEMAS));
@@ -91,31 +89,32 @@ export function defaultSettings(config) {
     gift_attempts: 10,
     gift_window_ms: 15 * 60 * 1000,
     maintenance_mode: false,
-    maintenance_message: 'We are making a short change and will be back shortly. Nothing of yours has been lost.',
+    maintenance_message:
+      "We are making a short change and will be back shortly. Nothing of yours has been lost.",
     payments_live: false,
-    checkout_mode: 'hosted',
+    checkout_mode: "hosted",
     mail_enabled: config.mail.enabled,
     mail_credentials: config.mail.credentials,
     mail_analysis: config.mail.analysis,
     mail_payments: config.mail.payments,
-    mail_operator: config.mail.operator ?? '',
-    mail_from: config.mail.from ?? '',
-    mail_from_name: config.mail.fromName ?? '',
+    mail_operator: config.mail.operator ?? "",
+    mail_from: config.mail.from ?? "",
+    mail_from_name: config.mail.fromName ?? "",
   };
 }
 
 export function readSettingField(key, body) {
   switch (SETTING_INPUTS[key]) {
-    case 'boolean':
+    case "boolean":
       return key in body;
-    case 'number': {
-      const raw = String(body[key] ?? '').trim();
-      return raw === '' ? Number.NaN : Number(raw);
+    case "number": {
+      const raw = String(body[key] ?? "").trim();
+      return raw === "" ? Number.NaN : Number(raw);
     }
-    case 'choice':
-      return String(body[key] ?? '');
+    case "choice":
+      return String(body[key] ?? "");
     default:
-      return String(body[key] ?? '');
+      return String(body[key] ?? "");
   }
 }
 
@@ -141,7 +140,9 @@ export function createSettingsService({ repository, config }) {
 
     const parsed = schema.safeParse(value);
     if (!parsed.success) {
-      throw new Error(`${key}: ${parsed.error.issues[0]?.message ?? 'invalid value'}`);
+      throw new Error(
+        `${key}: ${parsed.error.issues[0]?.message ?? "invalid value"}`,
+      );
     }
     repository.write(key, parsed.data, updatedBy);
   }
@@ -151,7 +152,10 @@ export function createSettingsService({ repository, config }) {
     for (const [key, schema] of Object.entries(SETTING_SCHEMAS)) {
       const checked = schema.safeParse(readSettingField(key, body));
       if (!checked.success) {
-        return { ok: false, error: `${key}: ${checked.error.issues[0]?.message ?? 'invalid value'}` };
+        return {
+          ok: false,
+          error: `${key}: ${checked.error.issues[0]?.message ?? "invalid value"}`,
+        };
       }
       parsed[key] = checked.data;
     }

@@ -1,6 +1,10 @@
-import { DatabaseError } from '../lib/errors.js';
-import { guard } from './guard.js';
-import { CREDIT_REASONS, ANALYSIS_COST, InsufficientCreditsError } from '../domain/credits.js';
+import { DatabaseError } from "../lib/errors.js";
+import { guard } from "./guard.js";
+import {
+  CREDIT_REASONS,
+  ANALYSIS_COST,
+  InsufficientCreditsError,
+} from "../domain/credits.js";
 
 const SELECT_BALANCE = `
   SELECT COALESCE(SUM(delta), 0) AS balance FROM credit_ledger WHERE user_id = ?
@@ -11,7 +15,7 @@ const INSERT_ENTRY = `
   VALUES (@user_id, @delta, @reason, @evaluation_id, @note, @refund_of)
 `;
 
-const SELECT_REFUND_OF = 'SELECT id FROM credit_ledger WHERE refund_of = ?';
+const SELECT_REFUND_OF = "SELECT id FROM credit_ledger WHERE refund_of = ?";
 
 const SELECT_SITE_LEDGER = `
   SELECT
@@ -22,7 +26,8 @@ const SELECT_SITE_LEDGER = `
   FROM credit_ledger
 `;
 
-const ATTACH_EVALUATION = 'UPDATE credit_ledger SET evaluation_id = ? WHERE id = ?';
+const ATTACH_EVALUATION =
+  "UPDATE credit_ledger SET evaluation_id = ? WHERE id = ?";
 
 const SELECT_LEDGER_TOTALS_FOR = `
   SELECT
@@ -59,7 +64,6 @@ const SELECT_ENTRIES = `
   ORDER BY id
 `;
 
-
 export function createCreditsRepository(db) {
   const selectBalance = db.prepare(SELECT_BALANCE);
   const insertEntry = db.prepare(INSERT_ENTRY);
@@ -71,7 +75,14 @@ export function createCreditsRepository(db) {
   const selectRefundOf = db.prepare(SELECT_REFUND_OF);
   const selectLedgerTotalsFor = db.prepare(SELECT_LEDGER_TOTALS_FOR);
 
-  function write(userId, delta, reason, evaluationId = null, note = null, refundOf = null) {
+  function write(
+    userId,
+    delta,
+    reason,
+    evaluationId = null,
+    note = null,
+    refundOf = null,
+  ) {
     if (!CREDIT_REASONS.includes(reason)) {
       throw new DatabaseError(`unknown ledger reason: ${reason}`);
     }
@@ -87,18 +98,23 @@ export function createCreditsRepository(db) {
     );
   }
 
-  const balance = guard('read credit balance', (userId) => selectBalance.get(userId).balance);
+  const balance = guard(
+    "read credit balance",
+    (userId) => selectBalance.get(userId).balance,
+  );
 
   const spend = db.transaction((userId, cost, reason) => {
     if (selectBalance.get(userId).balance < cost) {
-      throw new InsufficientCreditsError(`user ${userId} cannot pay ${cost} credit(s)`);
+      throw new InsufficientCreditsError(
+        `user ${userId} cannot pay ${cost} credit(s)`,
+      );
     }
     return write(userId, -cost, reason);
   });
 
   const reserve = guard(
-    'reserve a credit',
-    (userId, { cost = ANALYSIS_COST, reason = 'analysis' } = {}) =>
+    "reserve a credit",
+    (userId, { cost = ANALYSIS_COST, reason = "analysis" } = {}) =>
       spend.immediate(userId, cost, reason),
     {
       passThrough: [InsufficientCreditsError],
@@ -107,79 +123,115 @@ export function createCreditsRepository(db) {
 
   const refundCharge = db.transaction((userId, entryId) => {
     const debit = selectEntry.get(entryId, userId);
-    if (!debit) throw new DatabaseError(`no ledger entry ${entryId} for user ${userId}`);
-    if (debit.reason !== 'analysis' || debit.delta >= 0) {
-      throw new DatabaseError(`ledger entry ${entryId} is not an analysis charge`);
+    if (!debit)
+      throw new DatabaseError(`no ledger entry ${entryId} for user ${userId}`);
+    if (debit.reason !== "analysis" || debit.delta >= 0) {
+      throw new DatabaseError(
+        `ledger entry ${entryId} is not an analysis charge`,
+      );
     }
 
     const existing = selectRefundOf.get(entryId);
     if (existing) return existing.id;
 
-    return write(userId, -debit.delta, 'refund', debit.evaluation_id, null, entryId);
+    return write(
+      userId,
+      -debit.delta,
+      "refund",
+      debit.evaluation_id,
+      null,
+      entryId,
+    );
   });
 
-  const refund = guard('refund credit', (userId, entryId) => refundCharge(userId, entryId));
+  const refund = guard("refund credit", (userId, entryId) =>
+    refundCharge(userId, entryId),
+  );
 
   const settle = guard(
     (entryId) => `settle credit ${entryId}`,
-    (entryId, evaluationId) => attachEvaluation.run(evaluationId, entryId).changes > 0,
+    (entryId, evaluationId) =>
+      attachEvaluation.run(evaluationId, entryId).changes > 0,
   );
 
   const applyAdjustment = db.transaction((userId, delta, note) => {
-    if (delta === 0) throw new DatabaseError('an adjustment of zero changes nothing');
+    if (delta === 0)
+      throw new DatabaseError("an adjustment of zero changes nothing");
 
     const after = selectBalance.get(userId).balance + delta;
     if (after < 0) {
-      throw new DatabaseError(`an adjustment of ${delta} would take the balance below zero`);
+      throw new DatabaseError(
+        `an adjustment of ${delta} would take the balance below zero`,
+      );
     }
-    return write(userId, delta, 'admin_adjust', null, note);
+    return write(userId, delta, "admin_adjust", null, note);
   });
 
-  const adjust = guard('adjust credits', (userId, delta, note = null) =>
+  const adjust = guard("adjust credits", (userId, delta, note = null) =>
     applyAdjustment.immediate(userId, delta, note),
   );
 
-  const grant = guard('grant credits', (userId, amount, reason) => {
+  const grant = guard("grant credits", (userId, amount, reason) => {
     if (!Number.isSafeInteger(amount) || amount <= 0) {
-      throw new DatabaseError(`a grant must be a positive whole number, got ${amount}`);
+      throw new DatabaseError(
+        `a grant must be a positive whole number, got ${amount}`,
+      );
     }
     return write(userId, amount, reason);
   });
 
-  const clawback = guard('claw back credits', (userId, amount, reason, note = null) => {
-    if (!Number.isSafeInteger(amount) || amount <= 0) {
-      throw new DatabaseError(`a clawback must be a positive whole number, got ${amount}`);
-    }
-    return write(userId, -amount, reason, null, note);
-  });
-
-  const ledgerTotals = guard('read ledger totals', () =>
-    new Map(
-      selectLedgerTotals.all().map((row) => [
-        row.user_id,
-        {
-          balance: row.balance,
-          granted: row.granted,
-          used: row.used,
-          submitted: row.submitted,
-        },
-      ]),
-    ),
+  const clawback = guard(
+    "claw back credits",
+    (userId, amount, reason, note = null) => {
+      if (!Number.isSafeInteger(amount) || amount <= 0) {
+        throw new DatabaseError(
+          `a clawback must be a positive whole number, got ${amount}`,
+        );
+      }
+      return write(userId, -amount, reason, null, note);
+    },
   );
 
-  const ledgerTotalsFor = guard('read ledger totals', (userId) => {
+  const ledgerTotals = guard(
+    "read ledger totals",
+    () =>
+      new Map(
+        selectLedgerTotals.all().map((row) => [
+          row.user_id,
+          {
+            balance: row.balance,
+            granted: row.granted,
+            used: row.used,
+            submitted: row.submitted,
+          },
+        ]),
+      ),
+  );
+
+  const ledgerTotalsFor = guard("read ledger totals", (userId) => {
     const row = selectLedgerTotalsFor.get(userId);
     if (row.rows === 0) return undefined;
-    return { balance: row.balance, granted: row.granted, used: row.used, submitted: row.submitted };
+    return {
+      balance: row.balance,
+      granted: row.granted,
+      used: row.used,
+      submitted: row.submitted,
+    };
   });
 
   function balances() {
-    return new Map([...ledgerTotals()].map(([userId, totals]) => [userId, totals.balance]));
+    return new Map(
+      [...ledgerTotals()].map(([userId, totals]) => [userId, totals.balance]),
+    );
   }
 
-  const ledgerSiteTotals = guard('read ledger site totals', () => selectSiteLedger.get());
+  const ledgerSiteTotals = guard("read ledger site totals", () =>
+    selectSiteLedger.get(),
+  );
 
-  const listEntries = guard('read credit history', (userId) => selectEntries.all(userId));
+  const listEntries = guard("read credit history", (userId) =>
+    selectEntries.all(userId),
+  );
 
   return {
     balance,

@@ -1,9 +1,12 @@
-import { gradeEvaluation, normalizeDimension } from '../domain/grading.js';
-import { validateModelOutput } from '../domain/model-output.js';
-import { CONSOLE_LOGGER } from '../lib/logger.js';
+import { gradeEvaluation, normalizeDimension } from "../domain/grading.js";
+import { validateModelOutput } from "../domain/model-output.js";
+import { CONSOLE_LOGGER } from "../lib/logger.js";
 
-
-export function createEvaluationService({ provider, repository, logger = CONSOLE_LOGGER }) {
+export function createEvaluationService({
+  provider,
+  repository,
+  logger = CONSOLE_LOGGER,
+}) {
   async function createEvaluation(
     prompt,
     userId,
@@ -28,13 +31,23 @@ export function createEvaluationService({ provider, repository, logger = CONSOLE
     };
 
     if (overall.tierAdjusted) {
-      const said = overall.modelTier === null ? 'no valid tier' : `tier "${overall.modelTier}"`;
+      const said =
+        overall.modelTier === null
+          ? "no valid tier"
+          : `tier "${overall.modelTier}"`;
       logger.warn(
         `[evaluation] model gave ${said} for score ${overall.score}; normalised to "${overall.tier}"`,
       );
     }
 
-    const id = repository.insertEvaluation(prompt, record, userId, usage, parentId, promptId);
+    const id = repository.insertEvaluation(
+      prompt,
+      record,
+      userId,
+      usage,
+      parentId,
+      promptId,
+    );
     return { id, public_id: repository.publicIdOf(id), ...record };
   }
 

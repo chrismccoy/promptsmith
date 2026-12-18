@@ -1,21 +1,27 @@
-import { Router } from 'express';
-import { clientConfig } from '../domain/client-config.js';
+import { Router } from "express";
+import { clientConfig } from "../domain/client-config.js";
 import {
   evaluationResponseSchema,
   storedEvaluationSchema,
   evaluationListResponseSchema,
-} from '../domain/contract.js';
-import { ContractError, toPublicError } from '../lib/errors.js';
-import { rateLimit } from '../lib/rate-limit.js';
-import { toMarkdown } from '../lib/markdown.js';
-import { validatePromptBody, parseSlug, parseLimit, publicOrigin } from './parse.js';
-import { ownedId } from './owned.js';
-import { requireUser, notFound } from './guards.js';
-import { CONSOLE_LOGGER } from '../lib/logger.js';
-import { mayRead } from '../domain/ownership.js';
-import { BOTH_ORIGINS } from '../domain/submissions.js';
+} from "../domain/contract.js";
+import { ContractError, toPublicError } from "../lib/errors.js";
+import { rateLimit } from "../lib/rate-limit.js";
+import { toMarkdown } from "../lib/markdown.js";
+import {
+  validatePromptBody,
+  parseSlug,
+  parseLimit,
+  publicOrigin,
+} from "./parse.js";
+import { ownedId } from "./owned.js";
+import { requireUser, notFound } from "./guards.js";
+import { CONSOLE_LOGGER } from "../lib/logger.js";
+import { mayRead } from "../domain/ownership.js";
+import { BOTH_ORIGINS } from "../domain/submissions.js";
 
-const BUSY_MESSAGE = 'Too many analyses from this address. Please try again in a moment.';
+const BUSY_MESSAGE =
+  "Too many analyses from this address. Please try again in a moment.";
 
 function route(label, handler, logger) {
   return async (req, res) => {
@@ -26,7 +32,9 @@ function route(label, handler, logger) {
       if (status >= 500) {
         logger.error(`[${label}] failed:`, err);
       } else {
-        logger.warn(`[${label}] refused with ${status}: ${err?.message ?? message}`);
+        logger.warn(
+          `[${label}] refused with ${status}: ${err?.message ?? message}`,
+        );
       }
       res.status(status).json({ error: message });
     }
@@ -42,7 +50,7 @@ function checkedPayload(schema, payload, label) {
   if (!checked.success) {
     const issue = checked.error.issues[0];
     throw new ContractError(
-      `${label} violates the response contract at ${issue?.path?.join('.') || '(root)'}: ${issue?.message}`,
+      `${label} violates the response contract at ${issue?.path?.join(".") || "(root)"}: ${issue?.message}`,
     );
   }
   return checked.data;
@@ -64,7 +72,7 @@ export function createEvaluationRouter({
   const { limits } = config;
 
   function currentLimits() {
-    return { ...limits, maxPromptChars: settings.get('max_prompt_chars') };
+    return { ...limits, maxPromptChars: settings.get("max_prompt_chars") };
   }
 
   const limitAnalyses = rateLimit({
@@ -77,10 +85,10 @@ export function createEvaluationRouter({
   });
 
   router.post(
-    '/evaluate',
+    "/evaluate",
     requireUser({ api: true }),
     limitAnalyses,
-    logged('POST /api/evaluate', async (req, res) => {
+    logged("POST /api/evaluate", async (req, res) => {
       const checked = validatePromptBody(req.body, currentLimits());
       if (!checked.ok) return res.status(400).json({ error: checked.error });
 
@@ -112,11 +120,15 @@ export function createEvaluationRouter({
 
       let evaluation;
       try {
-        evaluation = await service.createEvaluation(checked.value, req.user.id, {
-          model: settings.get('openai_model'),
-          parentId,
-          promptId,
-        });
+        evaluation = await service.createEvaluation(
+          checked.value,
+          req.user.id,
+          {
+            model: settings.get("openai_model"),
+            parentId,
+            promptId,
+          },
+        );
       } catch (failure) {
         credits.refund(req.user.id, entryId);
         throw failure;
@@ -125,30 +137,45 @@ export function createEvaluationRouter({
       try {
         credits.settle(entryId, evaluation.id);
       } catch (failure) {
-        logger.error(`[api] evaluation ${evaluation.id} stored, but its credit was not linked:`, failure);
+        logger.error(
+          `[api] evaluation ${evaluation.id} stored, but its credit was not linked:`,
+          failure,
+        );
       }
 
       const { id: _key, ...published } = evaluation;
-      return sendChecked(res, evaluationResponseSchema, published, `new evaluation ${evaluation.id}`);
+      return sendChecked(
+        res,
+        evaluationResponseSchema,
+        published,
+        `new evaluation ${evaluation.id}`,
+      );
     }),
   );
 
   router.get(
-    '/evaluations',
+    "/evaluations",
     requireUser({ api: true }),
-    logged('GET /api/evaluations', async (req, res) => {
+    logged("GET /api/evaluations", async (req, res) => {
       const limit = parseLimit(req.query.limit);
       if (limit === null) {
-        return res.status(400).json({ error: 'Query "limit" must be a positive whole number.' });
+        return res
+          .status(400)
+          .json({ error: 'Query "limit" must be a positive whole number.' });
       }
 
       const rows = repository.listEvaluations({
         limit,
-        userId: req.user.role === 'admin' ? null : req.user.id,
+        userId: req.user.role === "admin" ? null : req.user.id,
       });
 
       const evaluations = rows.map(({ id: _key, ...summary }) => summary);
-      return sendChecked(res, evaluationListResponseSchema, { evaluations }, 'the evaluation listing');
+      return sendChecked(
+        res,
+        evaluationListResponseSchema,
+        { evaluations },
+        "the evaluation listing",
+      );
     }),
   );
 
@@ -166,81 +193,113 @@ export function createEvaluationRouter({
   }
 
   function missing(res) {
-    return notFound(res, { api: true, message: 'No analysis was found with that id.' });
+    return notFound(res, {
+      api: true,
+      message: "No analysis was found with that id.",
+    });
   }
 
   function missingPrompt(res) {
-    return notFound(res, { api: true, message: 'No saved prompt was found with that id.' });
+    return notFound(res, {
+      api: true,
+      message: "No saved prompt was found with that id.",
+    });
   }
 
   router.post(
-    '/evaluations/:id/share',
+    "/evaluations/:id/share",
     requireUser({ api: true }),
     withEvaluation,
-    logged('POST /api/evaluations/:id/share', async (req, res) => {
+    logged("POST /api/evaluations/:id/share", async (req, res) => {
       const { evaluationId: id } = req;
       const token = repository.shareEvaluation(id);
       if (!token) return missing(res);
-      return res.status(200).json({ url: `${publicOrigin(req, config)}/s/${token}` });
+      return res
+        .status(200)
+        .json({ url: `${publicOrigin(req, config)}/s/${token}` });
     }),
   );
 
   router.delete(
-    '/evaluations/:id/share',
+    "/evaluations/:id/share",
     requireUser({ api: true }),
     withEvaluation,
-    logged('DELETE /api/evaluations/:id/share', async (req, res) => {
+    logged("DELETE /api/evaluations/:id/share", async (req, res) => {
       repository.unshareEvaluation(req.evaluationId);
       return res.status(200).json({ shared: false });
     }),
   );
 
   function sendDownload(res, id, extension, contentType, body) {
-    res.setHeader('Content-Type', `${contentType}; charset=utf-8`);
-    res.setHeader('Content-Disposition', `attachment; filename="promptsmith-${id}.${extension}"`);
+    res.setHeader("Content-Type", `${contentType}; charset=utf-8`);
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="promptsmith-${id}.${extension}"`,
+    );
     return res.status(200).send(body);
   }
 
   router.get(
-    '/evaluations/:id.json',
+    "/evaluations/:id.json",
     requireUser({ api: true }),
     withEvaluation,
-    logged('GET /api/evaluations/:id.json', async (req, res) => {
+    logged("GET /api/evaluations/:id.json", async (req, res) => {
       const { evaluationId: id, evaluationPublicId: slug } = req;
       const evaluation = repository.findEvaluation(id);
       if (!evaluation) return missing(res);
-      const checked = checkedPayload(storedEvaluationSchema, evaluation, `evaluation ${id}`);
-      return sendDownload(res, slug, 'json', 'application/json', JSON.stringify(checked, null, 2));
+      const checked = checkedPayload(
+        storedEvaluationSchema,
+        evaluation,
+        `evaluation ${id}`,
+      );
+      return sendDownload(
+        res,
+        slug,
+        "json",
+        "application/json",
+        JSON.stringify(checked, null, 2),
+      );
     }),
   );
 
   router.get(
-    '/evaluations/:id.md',
+    "/evaluations/:id.md",
     requireUser({ api: true }),
     withEvaluation,
-    logged('GET /api/evaluations/:id.md', async (req, res) => {
+    logged("GET /api/evaluations/:id.md", async (req, res) => {
       const { evaluationId: id, evaluationPublicId: slug } = req;
       const evaluation = repository.findEvaluation(id);
       if (!evaluation) return missing(res);
-      return sendDownload(res, slug, 'md', 'text/markdown', toMarkdown(evaluation));
+      return sendDownload(
+        res,
+        slug,
+        "md",
+        "text/markdown",
+        toMarkdown(evaluation),
+      );
     }),
   );
 
   router.get(
-    '/evaluations/:id',
+    "/evaluations/:id",
     requireUser({ api: true }),
     withEvaluation,
-    logged('GET /api/evaluations/:id', async (req, res) => {
+    logged("GET /api/evaluations/:id", async (req, res) => {
       const { evaluationId: id } = req;
       const evaluation = repository.findEvaluation(id);
-      return sendChecked(res, storedEvaluationSchema, evaluation, `evaluation ${id}`);
+      return sendChecked(
+        res,
+        storedEvaluationSchema,
+        evaluation,
+        `evaluation ${id}`,
+      );
     }),
   );
 
   router.get(
-    '/prompts/:id',
+    "/prompts/:id",
     requireUser({ api: true }),
-    logged('GET /api/prompts/:id', async (req, res) => {
+    logged("GET /api/prompts/:id", async (req, res) => {
       const id = ownedId(req.params.id, {
         resolve: prompts.findIdByPublicId,
         ownerOf: prompts.ownerOf,
@@ -257,12 +316,12 @@ export function createEvaluationRouter({
     }),
   );
 
-  router.get('/config', (_req, res) => res.json(clientConfig(currentLimits())));
+  router.get("/config", (_req, res) => res.json(clientConfig(currentLimits())));
 
-  router.get('/health', (_req, res) => {
+  router.get("/health", (_req, res) => {
     res.json({
-      status: 'ok',
-      maintenance: settings.get('maintenance_mode') === true,
+      status: "ok",
+      maintenance: settings.get("maintenance_mode") === true,
     });
   });
 

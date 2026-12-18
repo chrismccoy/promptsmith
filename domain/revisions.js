@@ -1,13 +1,13 @@
-import { NOT_APPLICABLE_LEVEL } from './taxonomy.js';
+import { NOT_APPLICABLE_LEVEL } from "./taxonomy.js";
 
 function toOneDecimal(value) {
   return Math.round(value * 10) / 10;
 }
 
 function directionOf(delta) {
-  if (delta > 0) return 'better';
-  if (delta < 0) return 'worse';
-  return 'same';
+  if (delta > 0) return "better";
+  if (delta < 0) return "worse";
+  return "same";
 }
 
 function scoreOf(dimension) {
@@ -17,7 +17,9 @@ function scoreOf(dimension) {
 
 export function compareEvaluations(current, parent) {
   const parentByKey = new Map((parent.dimensions ?? []).map((d) => [d.key, d]));
-  const overallDelta = toOneDecimal(current.overall.score - parent.overall.score);
+  const overallDelta = toOneDecimal(
+    current.overall.score - parent.overall.score,
+  );
 
   return {
     overall: {
@@ -31,9 +33,12 @@ export function compareEvaluations(current, parent) {
       const from = scoreOf(parentByKey.get(dimension.key));
       const shared = { key: dimension.key, name: dimension.name, from, to };
 
-      if (from === null && to === null) return { ...shared, delta: null, movement: 'never-scored' };
-      if (from === null) return { ...shared, delta: null, movement: 'now-scored' };
-      if (to === null) return { ...shared, delta: null, movement: 'no-longer-scored' };
+      if (from === null && to === null)
+        return { ...shared, delta: null, movement: "never-scored" };
+      if (from === null)
+        return { ...shared, delta: null, movement: "now-scored" };
+      if (to === null)
+        return { ...shared, delta: null, movement: "no-longer-scored" };
 
       const delta = toOneDecimal(to - from);
       return { ...shared, delta, movement: directionOf(delta) };

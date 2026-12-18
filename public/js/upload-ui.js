@@ -1,17 +1,16 @@
-import * as upload from './upload.js';
+import * as upload from "./upload.js";
 
-const DROP_OUTLINE = '4px dashed var(--color-purple)';
-const DROP_OUTLINE_OFFSET = '-8px';
+const DROP_OUTLINE = "4px dashed var(--color-purple)";
+const DROP_OUTLINE_OFFSET = "-8px";
 
 function readFileAsText(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result || ''));
-    reader.onerror = () => reject(new Error('read failed'));
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("read failed"));
     reader.readAsText(file);
   });
 }
-
 
 function createUploadUi({ els, getMaxChars, onLoaded }) {
   let dragDepth = 0;
@@ -23,7 +22,7 @@ function createUploadUi({ els, getMaxChars, onLoaded }) {
 
   function clearError() {
     els.error.hidden = true;
-    els.error.textContent = '';
+    els.error.textContent = "";
   }
 
   function showChip(file) {
@@ -34,15 +33,17 @@ function createUploadUi({ els, getMaxChars, onLoaded }) {
 
   function clearChip() {
     els.chip.hidden = true;
-    els.name.textContent = '';
-    els.size.textContent = '';
-    els.input.value = '';
+    els.name.textContent = "";
+    els.size.textContent = "";
+    els.input.value = "";
   }
 
   async function loadFile(file) {
     clearError();
 
-    const allowed = upload.validateFile(file, { maxBytes: upload.MAX_FILE_BYTES });
+    const allowed = upload.validateFile(file, {
+      maxBytes: upload.MAX_FILE_BYTES,
+    });
     if (!allowed.ok) {
       clearChip();
       showError(allowed.error);
@@ -54,7 +55,9 @@ function createUploadUi({ els, getMaxChars, onLoaded }) {
       text = await readFileAsText(file);
     } catch {
       clearChip();
-      showError('That file could not be read. Try another file, or paste the text.');
+      showError(
+        "That file could not be read. Try another file, or paste the text.",
+      );
       return;
     }
 
@@ -73,8 +76,8 @@ function createUploadUi({ els, getMaxChars, onLoaded }) {
   }
 
   function clearDropState() {
-    els.dropZone.style.outline = '';
-    els.dropZone.style.outlineOffset = '';
+    els.dropZone.style.outline = "";
+    els.dropZone.style.outlineOffset = "";
   }
 
   let listening = false;
@@ -82,29 +85,33 @@ function createUploadUi({ els, getMaxChars, onLoaded }) {
   function listen() {
     if (listening) return;
     listening = true;
-    els.button.addEventListener('click', () => els.input.click());
+    els.button.addEventListener("click", () => els.input.click());
 
-    els.input.addEventListener('change', (event) => {
+    els.input.addEventListener("change", (event) => {
       const file = event.target.files && event.target.files[0];
       if (file) loadFile(file);
     });
 
-    ['dragenter', 'dragover'].forEach((name) => {
+    ["dragenter", "dragover"].forEach((name) => {
       els.dropZone.addEventListener(name, (event) => {
-        if (!event.dataTransfer || event.dataTransfer.types.indexOf('Files') === -1) return;
+        if (
+          !event.dataTransfer ||
+          event.dataTransfer.types.indexOf("Files") === -1
+        )
+          return;
         event.preventDefault();
-        if (name === 'dragenter') dragDepth += 1;
+        if (name === "dragenter") dragDepth += 1;
         els.dropZone.style.outline = DROP_OUTLINE;
         els.dropZone.style.outlineOffset = DROP_OUTLINE_OFFSET;
       });
     });
 
-    els.dropZone.addEventListener('dragleave', () => {
+    els.dropZone.addEventListener("dragleave", () => {
       dragDepth = Math.max(0, dragDepth - 1);
       if (dragDepth === 0) clearDropState();
     });
 
-    els.dropZone.addEventListener('drop', (event) => {
+    els.dropZone.addEventListener("drop", (event) => {
       if (!event.dataTransfer || !event.dataTransfer.files.length) return;
       event.preventDefault();
       dragDepth = 0;
@@ -112,8 +119,8 @@ function createUploadUi({ els, getMaxChars, onLoaded }) {
       loadFile(event.dataTransfer.files[0]);
     });
 
-    window.addEventListener('dragover', (event) => event.preventDefault());
-    window.addEventListener('drop', (event) => event.preventDefault());
+    window.addEventListener("dragover", (event) => event.preventDefault());
+    window.addEventListener("drop", (event) => event.preventDefault());
   }
 
   return { listen, loadFile, clearChip, clearError };

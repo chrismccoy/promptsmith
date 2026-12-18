@@ -1,6 +1,10 @@
-import { guard } from './guard.js';
-import { toEvaluationRow, toDimensionRow, DIMENSION_COLUMN_NAMES } from './evaluation-rows.js';
-import { newShareToken } from '../lib/tokens.js';
+import { guard } from "./guard.js";
+import {
+  toEvaluationRow,
+  toDimensionRow,
+  DIMENSION_COLUMN_NAMES,
+} from "./evaluation-rows.js";
+import { newShareToken } from "../lib/tokens.js";
 
 const INSERT_EVALUATION = `
   INSERT INTO evaluations
@@ -14,13 +18,13 @@ const INSERT_EVALUATION = `
 
 const INSERT_DIMENSION = `
   INSERT INTO evaluation_dimensions
-    (evaluation_id, ${DIMENSION_COLUMN_NAMES.join(', ')})
+    (evaluation_id, ${DIMENSION_COLUMN_NAMES.join(", ")})
   VALUES
-    (@evaluation_id, ${DIMENSION_COLUMN_NAMES.map((c) => `@${c}`).join(', ')})
+    (@evaluation_id, ${DIMENSION_COLUMN_NAMES.map((c) => `@${c}`).join(", ")})
 `;
 
 const SELECT_SHARE =
-  'SELECT share_token, shared_at FROM evaluations WHERE id = ? AND deleted_at IS NULL';
+  "SELECT share_token, shared_at FROM evaluations WHERE id = ? AND deleted_at IS NULL";
 
 const SET_SHARE = `
   UPDATE evaluations
@@ -28,7 +32,8 @@ const SET_SHARE = `
   WHERE id = ? AND deleted_at IS NULL
 `;
 
-const CLEAR_SHARE = 'UPDATE evaluations SET share_token = NULL, shared_at = NULL WHERE id = ?';
+const CLEAR_SHARE =
+  "UPDATE evaluations SET share_token = NULL, shared_at = NULL WHERE id = ?";
 
 const TRASH_EVALUATION = `
   UPDATE evaluations
@@ -37,14 +42,16 @@ const TRASH_EVALUATION = `
 `;
 
 const RESTORE_EVALUATION =
-  'UPDATE evaluations SET deleted_at = NULL WHERE id = ? AND deleted_at IS NOT NULL';
+  "UPDATE evaluations SET deleted_at = NULL WHERE id = ? AND deleted_at IS NOT NULL";
 
-const PURGE_EVALUATION = 'DELETE FROM evaluations WHERE id = ? AND deleted_at IS NOT NULL';
+const PURGE_EVALUATION =
+  "DELETE FROM evaluations WHERE id = ? AND deleted_at IS NOT NULL";
 
-const UNLINK_SUBMISSIONS = 'UPDATE submissions SET evaluation_id = NULL WHERE evaluation_id = ?';
+const UNLINK_SUBMISSIONS =
+  "UPDATE submissions SET evaluation_id = NULL WHERE evaluation_id = ?";
 
-const SELECT_TRASHED_ID = 'SELECT 1 FROM evaluations WHERE id = ? AND deleted_at IS NOT NULL';
-
+const SELECT_TRASHED_ID =
+  "SELECT 1 FROM evaluations WHERE id = ? AND deleted_at IS NOT NULL";
 
 export function createEvaluationsWriter(db) {
   const insertEvaluationRow = db.prepare(INSERT_EVALUATION);
@@ -63,19 +70,21 @@ export function createEvaluationsWriter(db) {
     return purgeRow.run(id).changes > 0;
   });
 
-  const writeEvaluation = db.transaction((prompt, record, userId, usage, parentId, promptId) => {
-    const result = insertEvaluationRow.run(
-      toEvaluationRow(prompt, record, userId, usage, parentId, promptId),
-    );
-    const evaluationId = Number(result.lastInsertRowid);
-    for (const dimension of record.dimensions) {
-      insertDimensionRow.run(toDimensionRow(evaluationId, dimension));
-    }
-    return evaluationId;
-  });
+  const writeEvaluation = db.transaction(
+    (prompt, record, userId, usage, parentId, promptId) => {
+      const result = insertEvaluationRow.run(
+        toEvaluationRow(prompt, record, userId, usage, parentId, promptId),
+      );
+      const evaluationId = Number(result.lastInsertRowid);
+      for (const dimension of record.dimensions) {
+        insertDimensionRow.run(toDimensionRow(evaluationId, dimension));
+      }
+      return evaluationId;
+    },
+  );
 
   const insertEvaluation = guard(
-    'store evaluation',
+    "store evaluation",
     (prompt, record, userId, usage = null, parentId = null, promptId = null) =>
       writeEvaluation(prompt, record, userId, usage, parentId, promptId),
   );

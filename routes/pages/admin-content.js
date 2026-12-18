@@ -1,29 +1,36 @@
-import { Router } from 'express';
-import { requireAdmin, notFound, confirmed } from '../guards.js';
-import { CONTENT_KEYS, CONTENT_LABELS } from '../../domain/content/index.js';
-import { CONTENT_PAGE_NAMES } from '../../domain/content/fields.js';
-import { formFromDocument, contentFromForm } from '../../domain/content/form.js';
+import { Router } from "express";
+import { requireAdmin, notFound, confirmed } from "../guards.js";
+import { CONTENT_KEYS, CONTENT_LABELS } from "../../domain/content/index.js";
+import { CONTENT_PAGE_NAMES } from "../../domain/content/fields.js";
+import {
+  formFromDocument,
+  contentFromForm,
+} from "../../domain/content/form.js";
 import {
   formSections,
   formCounts,
   partsOf,
   carriedFrom,
   addableLists,
-} from '../../domain/content/sections.js';
-import { withRowAdded, withRowRemoved, withRowMoved } from '../../domain/content/rows.js';
-import { publicPage } from '../content-pages.js';
+} from "../../domain/content/sections.js";
+import {
+  withRowAdded,
+  withRowRemoved,
+  withRowMoved,
+} from "../../domain/content/rows.js";
+import { publicPage } from "../content-pages.js";
 
 export function createAdminContentRouter({ content, settings }) {
   const router = Router();
 
-  router.use('/admin/content', requireAdmin());
+  router.use("/admin/content", requireAdmin());
 
-  router.param('key', (req, res, next, key) =>
+  router.param("key", (req, res, next, key) =>
     CONTENT_KEYS.includes(key) ? next() : notFound(res),
   );
 
   function shell(req, extra = {}) {
-    return req.shell({ active: 'content', ...extra });
+    return req.shell({ active: "content", ...extra });
   }
 
   function renderEditor(req, res, key, values, error = null, slug = null) {
@@ -34,7 +41,7 @@ export function createAdminContentRouter({ content, settings }) {
 
     const sections = all.filter((section) => section.part?.slug === part.slug);
 
-    return res.status(200).render('pages/admin-content', {
+    return res.status(200).render("pages/admin-content", {
       ...shell(req),
       contentKey: key,
       pageName: CONTENT_PAGE_NAMES[key],
@@ -49,8 +56,8 @@ export function createAdminContentRouter({ content, settings }) {
     });
   }
 
-  router.get('/admin/content', (req, res) =>
-    res.status(200).render('pages/admin-content-list', {
+  router.get("/admin/content", (req, res) =>
+    res.status(200).render("pages/admin-content-list", {
       ...shell(req),
       pages: CONTENT_KEYS.map((key) => ({
         key,
@@ -61,48 +68,64 @@ export function createAdminContentRouter({ content, settings }) {
     }),
   );
 
-  router.get('/admin/content/:key', (req, res) => {
+  router.get("/admin/content/:key", (req, res) => {
     const key = req.params.key;
 
-    return renderEditor(req, res, key, formFromDocument(key, content.read(key)));
+    return renderEditor(
+      req,
+      res,
+      key,
+      formFromDocument(key, content.read(key)),
+    );
   });
 
-  router.get('/admin/content/:key/part/:part', (req, res) => {
+  router.get("/admin/content/:key/part/:part", (req, res) => {
     const key = req.params.key;
 
     const values = formFromDocument(key, content.read(key));
     const parts = partsOf(formSections(key, values));
-    if (!parts.some((part) => part.slug === req.params.part)) return notFound(res);
+    if (!parts.some((part) => part.slug === req.params.part))
+      return notFound(res);
 
-    if (parts[0]?.slug === req.params.part) return res.redirect(`/admin/content/${key}`);
+    if (parts[0]?.slug === req.params.part)
+      return res.redirect(`/admin/content/${key}`);
 
     return renderEditor(req, res, key, values, null, req.params.part);
   });
 
-  router.post('/admin/content/:key', (req, res) => {
+  router.post("/admin/content/:key", (req, res) => {
     const key = req.params.key;
 
     const body = req.body ?? {};
     const checked = contentFromForm(key, body);
-    if (!checked.ok) return renderEditor(req, res, key, body, checked.error, partOf(body));
+    if (!checked.ok)
+      return renderEditor(req, res, key, body, checked.error, partOf(body));
 
-    content.write(key, checked.value, { note: noteFrom(body), by: req.user.id });
+    content.write(key, checked.value, {
+      note: noteFrom(body),
+      by: req.user.id,
+    });
     const part = partOf(body);
-    return res.redirect(part ? `/admin/content/${key}/part/${part}` : `/admin/content/${key}`);
+    return res.redirect(
+      part ? `/admin/content/${key}/part/${part}` : `/admin/content/${key}`,
+    );
   });
 
-  router.post('/admin/content/:key/preview', (req, res) => {
+  router.post("/admin/content/:key/preview", (req, res) => {
     const key = req.params.key;
 
     const body = req.body ?? {};
     const checked = contentFromForm(key, body);
-    if (!checked.ok) return renderEditor(req, res, key, body, checked.error, partOf(body));
+    if (!checked.ok)
+      return renderEditor(req, res, key, body, checked.error, partOf(body));
 
     const rendered = publicPage(key, checked.value, {
-      maxPromptChars: settings.get('max_prompt_chars'),
+      maxPromptChars: settings.get("max_prompt_chars"),
     });
     if (!rendered) {
-      return res.status(200).render('pages/404', { notFound: checked.value, signedIn: true });
+      return res
+        .status(200)
+        .render("pages/404", { notFound: checked.value, signedIn: true });
     }
 
     return res.status(200).render(rendered.template, {
@@ -113,22 +136,31 @@ export function createAdminContentRouter({ content, settings }) {
     });
   });
 
-  router.post('/admin/content/:key/edit', (req, res) => {
+  router.post("/admin/content/:key/edit", (req, res) => {
     const key = req.params.key;
 
-    return renderEditor(req, res, key, req.body ?? {}, null, partOf(req.body ?? {}));
+    return renderEditor(
+      req,
+      res,
+      key,
+      req.body ?? {},
+      null,
+      partOf(req.body ?? {}),
+    );
   });
 
   function rowFrom(body) {
-    const [list = '', index = '', direction = ''] = String(body?.row ?? '').split(':');
+    const [list = "", index = "", direction = ""] = String(
+      body?.row ?? "",
+    ).split(":");
     return {
       list,
       index: Number(index),
-      direction: direction === 'up' ? 'up' : 'down',
+      direction: direction === "up" ? "up" : "down",
     };
   }
 
-  router.post('/admin/content/:key/rows/add', (req, res) => {
+  router.post("/admin/content/:key/rows/add", (req, res) => {
     const key = req.params.key;
 
     const values = req.body ?? {};
@@ -138,7 +170,7 @@ export function createAdminContentRouter({ content, settings }) {
     return renderEditor(req, res, key, added, null, partOf(values));
   });
 
-  router.post('/admin/content/:key/rows/move', (req, res) => {
+  router.post("/admin/content/:key/rows/move", (req, res) => {
     const key = req.params.key;
 
     const values = req.body ?? {};
@@ -149,7 +181,7 @@ export function createAdminContentRouter({ content, settings }) {
     return renderEditor(req, res, key, moved, null, partOf(values));
   });
 
-  router.post('/admin/content/:key/rows/remove', (req, res) => {
+  router.post("/admin/content/:key/rows/remove", (req, res) => {
     const key = req.params.key;
 
     const values = req.body ?? {};
@@ -161,10 +193,10 @@ export function createAdminContentRouter({ content, settings }) {
       const section = formSections(key, values).find(
         (candidate) => candidate.list === list && candidate.index === index,
       );
-      return res.status(200).render('pages/admin-content-remove-row', {
+      return res.status(200).render("pages/admin-content-remove-row", {
         ...shell(req),
         contentKey: key,
-        kind: (section?.title ?? 'row').split(':')[0].toLowerCase(),
+        kind: (section?.title ?? "row").split(":")[0].toLowerCase(),
         name: section?.title ?? `row ${index + 1}`,
         values,
         action: `/admin/content/${key}/rows/remove`,
@@ -177,12 +209,14 @@ export function createAdminContentRouter({ content, settings }) {
   });
 
   function partOf(body) {
-    const part = String(body?.part ?? '').trim();
+    const part = String(body?.part ?? "").trim();
     return part || null;
   }
 
   function noteFrom(body) {
-    const note = String(body.note ?? '').trim().slice(0, 200);
+    const note = String(body.note ?? "")
+      .trim()
+      .slice(0, 200);
     return note || null;
   }
 

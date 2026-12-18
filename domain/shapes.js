@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 export function dimensionShape({ key, text, score, level }) {
   return z.object({

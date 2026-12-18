@@ -28,8 +28,25 @@
       };
     });
 
-  var controls = [box, image, counter, title, caption, save, strip, closeButton, prevButton, nextButton];
-  if (!shots.length || controls.some(function (node) { return !node; })) return;
+  var controls = [
+    box,
+    image,
+    counter,
+    title,
+    caption,
+    save,
+    strip,
+    closeButton,
+    prevButton,
+    nextButton,
+  ];
+  if (
+    !shots.length ||
+    controls.some(function (node) {
+      return !node;
+    })
+  )
+    return;
 
   var at = 0;
   var opener = null;
@@ -89,7 +106,9 @@
 
   function focusables() {
     return [].slice.call(
-      box.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+      box.querySelectorAll(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
     );
   }
 
@@ -102,7 +121,12 @@
 
   shots.forEach(function (shot, index) {
     shot.link.addEventListener("click", function (event) {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) {
+      if (
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.button !== 0
+      ) {
         return;
       }
       event.preventDefault();

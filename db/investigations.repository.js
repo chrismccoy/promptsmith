@@ -1,7 +1,5 @@
-import { guard } from './guard.js';
-import { newPublicId } from '../lib/tokens.js';
-
-
+import { guard } from "./guard.js";
+import { newPublicId } from "../lib/tokens.js";
 
 const INSERT_INVESTIGATION = `
   INSERT INTO investigations (public_id, subject_user_id, opened_by, category, note, expires_at)
@@ -33,7 +31,7 @@ const SELECT_ALL = `
    LIMIT ? OFFSET ?
 `;
 
-const COUNT_ALL = 'SELECT count(*) AS n FROM investigations';
+const COUNT_ALL = "SELECT count(*) AS n FROM investigations";
 
 export function createInvestigationsRepository(db) {
   const insertInvestigation = db.prepare(INSERT_INVESTIGATION);
@@ -42,28 +40,35 @@ export function createInvestigationsRepository(db) {
   const selectAll = db.prepare(SELECT_ALL);
   const countRows = db.prepare(COUNT_ALL);
 
-  const open = guard('open an investigation', ({ subjectId, openedBy, category, note, hours }) => {
-    const publicId = newPublicId();
-    const { lastInsertRowid } = insertInvestigation.run({
-      public_id: publicId,
-      subject_user_id: subjectId,
-      opened_by: openedBy,
-      category,
-      note,
-      window: `${hours} hours`,
-    });
-    return { id: Number(lastInsertRowid), publicId };
-  });
+  const open = guard(
+    "open an investigation",
+    ({ subjectId, openedBy, category, note, hours }) => {
+      const publicId = newPublicId();
+      const { lastInsertRowid } = insertInvestigation.run({
+        public_id: publicId,
+        subject_user_id: subjectId,
+        opened_by: openedBy,
+        category,
+        note,
+        window: `${hours} hours`,
+      });
+      return { id: Number(lastInsertRowid), publicId };
+    },
+  );
 
-  const openFor = guard('read open investigations', (adminId) => selectOpenFor.all(adminId));
+  const openFor = guard("read open investigations", (adminId) =>
+    selectOpenFor.all(adminId),
+  );
 
-  const expiredFor = guard('read disclosed investigations', (subjectId) =>
+  const expiredFor = guard("read disclosed investigations", (subjectId) =>
     selectExpiredFor.all(subjectId),
   );
 
-  const listAll = guard('list investigations', ({ limit, offset }) => selectAll.all(limit, offset));
+  const listAll = guard("list investigations", ({ limit, offset }) =>
+    selectAll.all(limit, offset),
+  );
 
-  const countAll = guard('count investigations', () => countRows.get().n);
+  const countAll = guard("count investigations", () => countRows.get().n);
 
   return { open, openFor, expiredFor, listAll, countAll };
 }

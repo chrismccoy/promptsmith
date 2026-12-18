@@ -1,6 +1,4 @@
-import { guard } from './guard.js';
-
-
+import { guard } from "./guard.js";
 
 const INSERT_CODE = `
   INSERT INTO gift_codes
@@ -19,7 +17,7 @@ const UPDATE_CODE = `
    WHERE code = @code
 `;
 
-const SELECT_CODE = 'SELECT * FROM gift_codes WHERE code = ?';
+const SELECT_CODE = "SELECT * FROM gift_codes WHERE code = ?";
 
 const SELECT_REDEEMABLE = `
   SELECT * FROM gift_codes
@@ -47,10 +45,11 @@ const SELECT_REDEMPTIONS = `
    ORDER BY gift_redemptions.id DESC
 `;
 
-const COUNT_REDEMPTIONS = 'SELECT count(*) AS n FROM gift_redemptions WHERE gift_code_id = ?';
+const COUNT_REDEMPTIONS =
+  "SELECT count(*) AS n FROM gift_redemptions WHERE gift_code_id = ?";
 
 const SELECT_REDEEMED_BY =
-  'SELECT 1 AS found FROM gift_redemptions WHERE gift_code_id = ? AND user_id = ?';
+  "SELECT 1 AS found FROM gift_redemptions WHERE gift_code_id = ? AND user_id = ?";
 
 const INSERT_REDEMPTION = `
   INSERT INTO gift_redemptions (gift_code_id, user_id, ledger_id) VALUES (?, ?, ?)
@@ -76,7 +75,8 @@ export function createGiftCodesRepository(db) {
 
   const create = guard(
     (v) => `create gift code ${v.code}`,
-    (v, createdBy) => Number(insertCode.run({ ...v, created_by: createdBy }).lastInsertRowid),
+    (v, createdBy) =>
+      Number(insertCode.run({ ...v, created_by: createdBy }).lastInsertRowid),
   );
 
   const update = guard(
@@ -94,7 +94,7 @@ export function createGiftCodesRepository(db) {
     (code, now) => selectRedeemable.get({ code, now }) ?? null,
   );
 
-  const listCodes = guard('list gift codes', () => selectCodes.all());
+  const listCodes = guard("list gift codes", () => selectCodes.all());
 
   const redemptionsOf = guard(
     (code) => `read redemptions of ${code}`,
@@ -102,16 +102,20 @@ export function createGiftCodesRepository(db) {
   );
 
   const countRedemptions = guard(
-    'count redemptions',
+    "count redemptions",
     (giftCodeId) => countRedemptionRows.get(giftCodeId).n,
   );
 
-  const hasRedeemed = guard('read a redemption', (giftCodeId, userId) =>
+  const hasRedeemed = guard("read a redemption", (giftCodeId, userId) =>
     Boolean(selectRedeemedBy.get(giftCodeId, userId)),
   );
 
-  const recordRedemption = guard('record a redemption', (giftCodeId, userId, ledgerId) =>
-    Number(insertRedemption.run(giftCodeId, userId, ledgerId).lastInsertRowid),
+  const recordRedemption = guard(
+    "record a redemption",
+    (giftCodeId, userId, ledgerId) =>
+      Number(
+        insertRedemption.run(giftCodeId, userId, ledgerId).lastInsertRowid,
+      ),
   );
 
   const deleteCode = guard(

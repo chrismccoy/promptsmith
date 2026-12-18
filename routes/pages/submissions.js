@@ -1,11 +1,11 @@
-import { Router } from 'express';
-import { requireUser, notFound } from '../guards.js';
-import { rateLimit } from '../../lib/rate-limit.js';
-import { parseSlug } from '../parse.js';
-import { ownedId } from '../owned.js';
-import { isOutstanding, validateSubmission } from '../../domain/submissions.js';
-import { mayInspect } from '../../domain/ownership.js';
-import { grantsFor, grantOver, bannerFor } from '../investigating.js';
+import { Router } from "express";
+import { requireUser, notFound } from "../guards.js";
+import { rateLimit } from "../../lib/rate-limit.js";
+import { parseSlug } from "../parse.js";
+import { ownedId } from "../owned.js";
+import { isOutstanding, validateSubmission } from "../../domain/submissions.js";
+import { mayInspect } from "../../domain/ownership.js";
+import { grantsFor, grantOver, bannerFor } from "../investigating.js";
 
 const REFRESH_SECONDS = 3;
 
@@ -29,25 +29,32 @@ export function createSubmissionsRouter({
       const all = settings.all();
       return { windowMs: all.rate_limit_window_ms, max: all.rate_limit_max };
     },
-    message: 'You have submitted too many prompts.',
+    message: "You have submitted too many prompts.",
     key: (req) => `submit:user:${req.user.id}`,
     onRefused: (req, res, text, resetAtSeconds) =>
       renderForm(req, res, {
         status: 429,
         error: text,
         retryAfter: resetAtSeconds,
-        prompt: String(req.body?.prompt ?? ''),
+        prompt: String(req.body?.prompt ?? ""),
       }),
   });
 
   function currentLimits() {
     const all = settings.all();
-    return { maxPromptChars: all.max_prompt_chars, minPromptChars: config.limits.minPromptChars };
+    return {
+      maxPromptChars: all.max_prompt_chars,
+      minPromptChars: config.limits.minPromptChars,
+    };
   }
 
-  function renderForm(req, res, { status = 200, error = null, prompt = '', retryAfter = null } = {}) {
-    return res.status(status).render('pages/submit-dashboard', {
-      ...req.shell({ active: 'submit' }),
+  function renderForm(
+    req,
+    res,
+    { status = 200, error = null, prompt = "", retryAfter = null } = {},
+  ) {
+    return res.status(status).render("pages/submit-dashboard", {
+      ...req.shell({ active: "submit" }),
       entries: prompts.listForUser(req.user.id),
       balance: credits.balance(req.user.id),
       maxPromptChars: currentLimits().maxPromptChars,
@@ -57,14 +64,14 @@ export function createSubmissionsRouter({
     });
   }
 
-  router.get('/submit', requireUser(), (req, res) => renderForm(req, res));
+  router.get("/submit", requireUser(), (req, res) => renderForm(req, res));
 
-  router.post('/submit', requireUser(), limitSubmissions, (req, res) => {
+  router.post("/submit", requireUser(), limitSubmissions, (req, res) => {
     const checked = validateSubmission(req.body ?? {}, currentLimits());
     if (!checked.ok) {
       return renderForm(req, res, {
         error: checked.error,
-        prompt: String(req.body?.prompt ?? ''),
+        prompt: String(req.body?.prompt ?? ""),
       });
     }
 
@@ -90,10 +97,15 @@ export function createSubmissionsRouter({
       if (parentId === null) return notFound(res);
     }
 
-    const result = submissionService.submit({ userId: req.user.id, prompt, promptId, parentId });
+    const result = submissionService.submit({
+      userId: req.user.id,
+      prompt,
+      promptId,
+      parentId,
+    });
     if (!result.ok) {
       return renderForm(req, res, {
-        error: 'You have no credits left, so this was not submitted.',
+        error: "You have no credits left, so this was not submitted.",
         prompt,
       });
     }
@@ -102,9 +114,9 @@ export function createSubmissionsRouter({
     return res.redirect(`/submissions/${result.publicId}`);
   });
 
-  router.get('/submissions', requireUser(), (req, res) =>
-    res.render('pages/submissions', {
-      ...req.shell({ active: 'submit' }),
+  router.get("/submissions", requireUser(), (req, res) =>
+    res.render("pages/submissions", {
+      ...req.shell({ active: "submit" }),
       rows: submissions.listForUser(req.user.id, {
         limit: settings.all().items_per_page,
         offset: 0,
@@ -112,22 +124,23 @@ export function createSubmissionsRouter({
     }),
   );
 
-  router.get('/submissions/:id', requireUser(), (req, res) => {
+  router.get("/submissions/:id", requireUser(), (req, res) => {
     const slug = parseSlug(req.params.id);
     const row = slug === null ? null : submissions.findByPublicId(slug);
 
     const grants = grantsFor(req, investigations);
-    if (!row || !mayInspect(req.user, row.user_id, grants)) return notFound(res);
+    if (!row || !mayInspect(req.user, row.user_id, grants))
+      return notFound(res);
 
     const grant = grantOver(req, row.user_id, grants);
 
     const outstanding = isOutstanding(row.state);
     const headExtra = outstanding
       ? `<meta http-equiv="refresh" content="${REFRESH_SECONDS}" />`
-      : '';
+      : "";
 
-    return res.status(200).render('pages/submission', {
-      ...req.shell({ active: 'submit' }),
+    return res.status(200).render("pages/submission", {
+      ...req.shell({ active: "submit" }),
       row,
       outstanding,
       headExtra,

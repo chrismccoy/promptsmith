@@ -4,12 +4,12 @@ Both families are vendored here rather than loaded from Google Fonts, so the app
 renders identically offline, behind a proxy, or in an air-gapped deploy, and no
 visitor IP is sent to a third party at render time.
 
-| File | Family | Subset |
-|---|---|---|
-| `baloo-2-latin.woff2` | Baloo 2 | latin |
+| File                      | Family  | Subset    |
+| ------------------------- | ------- | --------- |
+| `baloo-2-latin.woff2`     | Baloo 2 | latin     |
 | `baloo-2-latin-ext.woff2` | Baloo 2 | latin-ext |
-| `nunito-latin.woff2` | Nunito | latin |
-| `nunito-latin-ext.woff2` | Nunito | latin-ext |
+| `nunito-latin.woff2`      | Nunito  | latin     |
+| `nunito-latin-ext.woff2`  | Nunito  | latin-ext |
 
 Both are variable fonts, so one file per subset covers the weights the app uses
 (600-800). The `@font-face` rules and their `unicode-range` values live at the

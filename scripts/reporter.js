@@ -5,16 +5,16 @@ export default async function* minimal(source) {
   const failures = [];
 
   for await (const event of source) {
-    if (event.type !== 'test:pass' && event.type !== 'test:fail') continue;
+    if (event.type !== "test:pass" && event.type !== "test:fail") continue;
     const data = event.data ?? {};
-    if (data.details?.type === 'suite') continue;
+    if (data.details?.type === "suite") continue;
 
     if (data.skip || data.todo) skip++;
-    else if (event.type === 'test:pass') pass++;
+    else if (event.type === "test:pass") pass++;
     else {
       fail++;
       const cause = data.details?.error?.cause ?? data.details?.error;
-      failures.push(`FAIL ${data.name}: ${cause?.message ?? 'failed'}`);
+      failures.push(`FAIL ${data.name}: ${cause?.message ?? "failed"}`);
     }
   }
 

@@ -1,4 +1,4 @@
-import { formatCount } from '../lib/format.js';
+import { formatCount } from "../lib/format.js";
 
 export function tooLong(text, maxChars) {
   if (text.length <= maxChars) return null;

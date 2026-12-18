@@ -1,7 +1,5 @@
-import { guard } from './guard.js';
-import { newPublicId } from '../lib/tokens.js';
-
-
+import { guard } from "./guard.js";
+import { newPublicId } from "../lib/tokens.js";
 
 const INSERT_PROMPT = `
   INSERT INTO prompts (public_id, user_id, name, body) VALUES (@public_id, @user_id, @name, @body)
@@ -12,11 +10,11 @@ const UPDATE_PROMPT = `
    WHERE id = @id AND user_id = @user_id
 `;
 
-const SELECT_PROMPT = 'SELECT * FROM prompts WHERE id = ?';
-const SELECT_ID_BY_PUBLIC = 'SELECT id FROM prompts WHERE public_id = ?';
-const SELECT_OWNER = 'SELECT user_id FROM prompts WHERE id = ?';
-const DELETE_PROMPT = 'DELETE FROM prompts WHERE id = ? AND user_id = ?';
-const COUNT_FOR_USER = 'SELECT count(*) AS n FROM prompts WHERE user_id = ?';
+const SELECT_PROMPT = "SELECT * FROM prompts WHERE id = ?";
+const SELECT_ID_BY_PUBLIC = "SELECT id FROM prompts WHERE public_id = ?";
+const SELECT_OWNER = "SELECT user_id FROM prompts WHERE id = ?";
+const DELETE_PROMPT = "DELETE FROM prompts WHERE id = ? AND user_id = ?";
+const COUNT_FOR_USER = "SELECT count(*) AS n FROM prompts WHERE user_id = ?";
 
 const SELECT_FOR_USER = `
   SELECT prompts.*, COALESCE(counted.n, 0) AS review_count
@@ -49,7 +47,7 @@ export function createPromptsRepository(db) {
   const selectForUser = db.prepare(SELECT_FOR_USER);
   const selectReviews = db.prepare(SELECT_REVIEWS);
 
-  const create = guard('save a prompt', (userId, values) => {
+  const create = guard("save a prompt", (userId, values) => {
     const publicId = newPublicId();
     insertPrompt.run({ public_id: publicId, user_id: userId, ...values });
     return publicId;
@@ -57,7 +55,8 @@ export function createPromptsRepository(db) {
 
   const update = guard(
     (id) => `update prompt ${id}`,
-    (id, userId, values) => updatePrompt.run({ id, user_id: userId, ...values }).changes > 0,
+    (id, userId, values) =>
+      updatePrompt.run({ id, user_id: userId, ...values }).changes > 0,
   );
 
   const findById = guard(
@@ -66,8 +65,8 @@ export function createPromptsRepository(db) {
   );
 
   const findIdByPublicId = guard(
-    'resolve a prompt',
-    (publicId) => selectIdByPublic.get(String(publicId ?? ''))?.id ?? null,
+    "resolve a prompt",
+    (publicId) => selectIdByPublic.get(String(publicId ?? ""))?.id ?? null,
   );
 
   const ownerOf = guard(
@@ -75,9 +74,14 @@ export function createPromptsRepository(db) {
     (id) => selectOwner.get(id)?.user_id ?? null,
   );
 
-  const listForUser = guard('list saved prompts', (userId) => selectForUser.all(userId));
+  const listForUser = guard("list saved prompts", (userId) =>
+    selectForUser.all(userId),
+  );
 
-  const countForUser = guard('count saved prompts', (userId) => countRows.get(userId).n);
+  const countForUser = guard(
+    "count saved prompts",
+    (userId) => countRows.get(userId).n,
+  );
 
   const deletePrompt = guard(
     (id) => `delete prompt ${id}`,

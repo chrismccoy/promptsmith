@@ -1,14 +1,14 @@
-import { guard } from './guard.js';
-import { DatabaseError } from '../lib/errors.js';
+import { guard } from "./guard.js";
+import { DatabaseError } from "../lib/errors.js";
 
-const DECISIONS = new Set(['approved', 'declined']);
+const DECISIONS = new Set(["approved", "declined"]);
 
 const INSERT_REQUEST = `
   INSERT INTO refund_requests (user_id, payment_id, reason)
   VALUES (@user_id, @payment_id, @reason)
 `;
 
-const SELECT_REQUEST = 'SELECT * FROM refund_requests WHERE id = ?';
+const SELECT_REQUEST = "SELECT * FROM refund_requests WHERE id = ?";
 
 const SELECT_PENDING = `
   SELECT
@@ -28,9 +28,11 @@ const SELECT_PENDING = `
   ORDER BY r.id ASC
 `;
 
-const SELECT_FOR_USER = 'SELECT * FROM refund_requests WHERE user_id = ? ORDER BY id DESC';
+const SELECT_FOR_USER =
+  "SELECT * FROM refund_requests WHERE user_id = ? ORDER BY id DESC";
 
-const COUNT_PENDING = "SELECT count(*) AS count FROM refund_requests WHERE status = 'pending'";
+const COUNT_PENDING =
+  "SELECT count(*) AS count FROM refund_requests WHERE status = 'pending'";
 
 const DECIDE_REQUEST = `
   UPDATE refund_requests
@@ -42,8 +44,6 @@ const DECIDE_REQUEST = `
    WHERE id = @id AND status = 'pending'
 `;
 
-
-
 export function createRefundsRepository(db) {
   const insert = db.prepare(INSERT_REQUEST);
   const selectOne = db.prepare(SELECT_REQUEST);
@@ -52,29 +52,47 @@ export function createRefundsRepository(db) {
   const countPendingRows = db.prepare(COUNT_PENDING);
   const decideRow = db.prepare(DECIDE_REQUEST);
 
-  const create = guard('raise a refund request', ({ userId, paymentId, reason }) => {
-    const result = insert.run({ user_id: userId, payment_id: paymentId, reason });
-    return Number(result.lastInsertRowid);
-  });
+  const create = guard(
+    "raise a refund request",
+    ({ userId, paymentId, reason }) => {
+      const result = insert.run({
+        user_id: userId,
+        payment_id: paymentId,
+        reason,
+      });
+      return Number(result.lastInsertRowid);
+    },
+  );
 
-  const byId = guard('read a refund request', (id) => selectOne.get(id));
+  const byId = guard("read a refund request", (id) => selectOne.get(id));
 
-  const pending = guard('list pending refunds', () => selectPending.all());
+  const pending = guard("list pending refunds", () => selectPending.all());
 
-  const forUser = guard('list an account\'s refund requests', (userId) => selectForUser.all(userId));
+  const forUser = guard("list an account's refund requests", (userId) =>
+    selectForUser.all(userId),
+  );
 
-  const countPending = guard('count pending refunds', () => countPendingRows.get().count);
+  const countPending = guard(
+    "count pending refunds",
+    () => countPendingRows.get().count,
+  );
 
-  const decide = guard('decide a refund request', (id, { status, note = null, decidedBy = null, stripeRefundId = null }) => {
-    if (!DECISIONS.has(status)) throw new DatabaseError(`not a refund decision: ${status}`);
-    return decideRow.run({
-      id,
-      status,
-      note,
-      decided_by: decidedBy,
-      stripe_refund_id: stripeRefundId,
-    }).changes > 0;
-  });
+  const decide = guard(
+    "decide a refund request",
+    (id, { status, note = null, decidedBy = null, stripeRefundId = null }) => {
+      if (!DECISIONS.has(status))
+        throw new DatabaseError(`not a refund decision: ${status}`);
+      return (
+        decideRow.run({
+          id,
+          status,
+          note,
+          decided_by: decidedBy,
+          stripe_refund_id: stripeRefundId,
+        }).changes > 0
+      );
+    },
+  );
 
   return { create, byId, pending, forUser, countPending, decide };
 }

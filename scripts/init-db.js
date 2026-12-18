@@ -1,5 +1,5 @@
-import { config } from '../config/index.js';
-import { openDatabase } from '../db/database.js';
+import { config } from "../config/index.js";
+import { openDatabase } from "../db/database.js";
 
 const file = process.argv[2] ?? config.db.file;
 

@@ -1,12 +1,12 @@
-import { Router } from 'express';
-import { requireUser } from '../guards.js';
+import { Router } from "express";
+import { requireUser } from "../guards.js";
 
 const RECENT = 5;
 
 export function createDashboardRouter({ repository, credits, submissions }) {
   const router = Router();
 
-  router.get('/dashboard', requireUser(), (req, res) => {
+  router.get("/dashboard", requireUser(), (req, res) => {
     const userId = req.user.id;
     const owner = { userId };
 
@@ -20,13 +20,22 @@ export function createDashboardRouter({ repository, credits, submissions }) {
       tokens: 0,
     };
 
-    return res.status(200).render('pages/dashboard', {
-      ...req.shell({ active: 'dashboard' }),
+    return res.status(200).render("pages/dashboard", {
+      ...req.shell({ active: "dashboard" }),
       counts,
       totals,
-      ledger: credits.ledgerTotalsFor(userId) ?? { balance: 0, granted: 0, used: 0, submitted: 0 },
+      ledger: credits.ledgerTotalsFor(userId) ?? {
+        balance: 0,
+        granted: 0,
+        used: 0,
+        submitted: 0,
+      },
       submissionCount: submissions.countForUser(userId),
-      recent: repository.listEvaluations({ ...owner, limit: RECENT, offset: 0 }),
+      recent: repository.listEvaluations({
+        ...owner,
+        limit: RECENT,
+        offset: 0,
+      }),
     });
   });
 

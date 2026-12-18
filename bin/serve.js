@@ -1,13 +1,19 @@
-import { config as defaultConfig } from '../config/index.js';
-import { createAppContext, prepareStorage, sweepStorage } from '../app/context.js';
-import { createApp } from '../server.js';
-import { pathToFileURL } from 'node:url';
+import { config as defaultConfig } from "../config/index.js";
+import {
+  createAppContext,
+  prepareStorage,
+  sweepStorage,
+} from "../app/context.js";
+import { createApp } from "../server.js";
+import { pathToFileURL } from "node:url";
 
 const SWEEP_INTERVAL_MS = 60 * 60 * 1000;
 
 export function afterListening(context, { host, port }) {
-  context.logger.log(`Promptsmith listening on http://${host}:${port} (${context.config.env})`);
-  if (host !== '127.0.0.1' && host !== 'localhost') {
+  context.logger.log(
+    `Promptsmith listening on http://${host}:${port} (${context.config.env})`,
+  );
+  if (host !== "127.0.0.1" && host !== "localhost") {
     context.logger.warn(
       `Bound to ${host}, so the sign-in page is reachable from the network. Every page behind it requires a session, but the login form and its rate limiter are now exposed to anyone who can route to this host.`,
     );
@@ -15,7 +21,7 @@ export function afterListening(context, { host, port }) {
   context.submissionService.run();
   if (!context.config.openai.apiKey) {
     context.logger.warn(
-      'OPENAI_API_KEY is not set - /api/evaluate will return an error until it is.',
+      "OPENAI_API_KEY is not set - /api/evaluate will return an error until it is.",
     );
   }
 }
@@ -28,13 +34,15 @@ export function startServer({
 } = {}) {
   prepareStorage(context);
   const app = createApp(context);
-  const server = app.listen(port, host, () => afterListening(context, { host, port }));
+  const server = app.listen(port, host, () =>
+    afterListening(context, { host, port }),
+  );
 
   const sweeper = setInterval(() => {
     try {
       sweepStorage(context);
     } catch (error) {
-      context.logger.error('[serve] sweeping expired rows failed:', error);
+      context.logger.error("[serve] sweeping expired rows failed:", error);
     }
   }, SWEEP_INTERVAL_MS);
   sweeper.unref();
@@ -45,8 +53,8 @@ export function startServer({
     stopping ??= new Promise((resolve) => {
       clearInterval(sweeper);
       if (signals) {
-        process.off('SIGTERM', onSignal);
-        process.off('SIGINT', onSignal);
+        process.off("SIGTERM", onSignal);
+        process.off("SIGINT", onSignal);
       }
       const closeDatabase = () => {
         if (context.db?.open) context.db.close();
@@ -63,20 +71,25 @@ export function startServer({
     shutdown();
   }
 
-  server.on('error', (error) => {
-    context.logger.error(`[serve] could not listen on ${host}:${port}: ${error.code ?? error.message}`);
+  server.on("error", (error) => {
+    context.logger.error(
+      `[serve] could not listen on ${host}:${port}: ${error.code ?? error.message}`,
+    );
     process.exitCode = 1;
     shutdown();
   });
 
   if (signals) {
-    process.on('SIGTERM', onSignal);
-    process.on('SIGINT', onSignal);
+    process.on("SIGTERM", onSignal);
+    process.on("SIGINT", onSignal);
   }
 
   return { server, shutdown };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
   startServer();
 }

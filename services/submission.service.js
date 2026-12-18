@@ -1,7 +1,6 @@
-import { GENERIC_MESSAGE } from '../lib/errors.js';
+import { GENERIC_MESSAGE } from "../lib/errors.js";
 
 const DEFAULT_MAX_CONCURRENT = 2;
-
 
 export function createSubmissionService({
   db,
@@ -16,10 +15,18 @@ export function createSubmissionService({
   let looping = false;
   let inFlight = 0;
 
-  const reserveAndRecord = db.transaction(({ userId, prompt, promptId, parentId }) => {
-    const ledgerId = credits.reserve(userId);
-    return submissions.create({ userId, prompt, promptId, parentId, ledgerId });
-  });
+  const reserveAndRecord = db.transaction(
+    ({ userId, prompt, promptId, parentId }) => {
+      const ledgerId = credits.reserve(userId);
+      return submissions.create({
+        userId,
+        prompt,
+        promptId,
+        parentId,
+        ledgerId,
+      });
+    },
+  );
 
   const finish = db.transaction((row, evaluationId) => {
     if (!submissions.markDone(row.id, evaluationId)) return false;
@@ -43,10 +50,16 @@ export function createSubmissionService({
 
   function submit({ userId, prompt, promptId = null, parentId = null }) {
     try {
-      const { publicId } = reserveAndRecord({ userId, prompt, promptId, parentId });
+      const { publicId } = reserveAndRecord({
+        userId,
+        prompt,
+        promptId,
+        parentId,
+      });
       return { ok: true, publicId };
     } catch (failure) {
-      if (failure.name === 'InsufficientCreditsError') return { ok: false, reason: 'insufficient' };
+      if (failure.name === "InsufficientCreditsError")
+        return { ok: false, reason: "insufficient" };
       throw failure;
     }
   }
@@ -64,7 +77,7 @@ export function createSubmissionService({
     let evaluation;
     try {
       evaluation = await service.createEvaluation(row.prompt, row.user_id, {
-        model: settings.get('openai_model'),
+        model: settings.get("openai_model"),
         parentId: row.parent_id,
         promptId: row.prompt_id,
       });
@@ -79,11 +92,16 @@ export function createSubmissionService({
     try {
       finished = finish(row, evaluation.id);
     } catch (failure) {
-      logger.error(`Submission ${row.public_id} was evaluated but not recorded:`, failure);
+      logger.error(
+        `Submission ${row.public_id} was evaluated but not recorded:`,
+        failure,
+      );
       return;
     }
     if (!finished) {
-      logger.warn(`Submission ${row.public_id} finished after it was already closed.`);
+      logger.warn(
+        `Submission ${row.public_id} finished after it was already closed.`,
+      );
       return;
     }
 
@@ -110,7 +128,7 @@ export function createSubmissionService({
         }
       }
     } catch (failure) {
-      logger.error('The submission queue stopped on an error:', failure);
+      logger.error("The submission queue stopped on an error:", failure);
     } finally {
       looping = false;
     }

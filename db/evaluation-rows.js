@@ -1,23 +1,35 @@
-import { CONSOLE_LOGGER } from '../lib/logger.js';
-import { newPublicId } from '../lib/tokens.js';
+import { CONSOLE_LOGGER } from "../lib/logger.js";
+import { newPublicId } from "../lib/tokens.js";
 
 const DIMENSION_COLUMNS = [
-  ['dimension_key', 'key'],
-  ['dimension_name', 'name'],
-  ['score', 'score'],
-  ['level', 'level'],
-  ['evidence', 'evidence'],
-  ['explanation', 'explanation'],
-  ['improvement', 'improvement'],
+  ["dimension_key", "key"],
+  ["dimension_name", "name"],
+  ["score", "score"],
+  ["level", "level"],
+  ["evidence", "evidence"],
+  ["explanation", "explanation"],
+  ["improvement", "improvement"],
 ];
 
-const JSON_COLUMNS = ['strengths', 'risks', 'top_improvement', 'structural_risks'];
+const JSON_COLUMNS = [
+  "strengths",
+  "risks",
+  "top_improvement",
+  "structural_risks",
+];
 
+export const DIMENSION_COLUMN_NAMES = DIMENSION_COLUMNS.map(
+  ([column]) => column,
+);
 
-
-export const DIMENSION_COLUMN_NAMES = DIMENSION_COLUMNS.map(([column]) => column);
-
-export function toEvaluationRow(prompt, record, userId, usage = null, parentId = null, promptId = null) {
+export function toEvaluationRow(
+  prompt,
+  record,
+  userId,
+  usage = null,
+  parentId = null,
+  promptId = null,
+) {
   const row = {
     prompt,
     public_id: newPublicId(),
@@ -32,26 +44,33 @@ export function toEvaluationRow(prompt, record, userId, usage = null, parentId =
     prompt_tokens: usage?.input_tokens ?? null,
     completion_tokens: usage?.output_tokens ?? null,
   };
-  for (const column of JSON_COLUMNS) row[column] = JSON.stringify(record[column]);
+  for (const column of JSON_COLUMNS)
+    row[column] = JSON.stringify(record[column]);
   return row;
 }
 
 export function toDimensionRow(evaluationId, dimension) {
   const row = { evaluation_id: evaluationId };
-  for (const [column, field] of DIMENSION_COLUMNS) row[column] = dimension[field];
+  for (const [column, field] of DIMENSION_COLUMNS)
+    row[column] = dimension[field];
   return row;
 }
 
 export function fromDimensionRow(row) {
-  return Object.fromEntries(DIMENSION_COLUMNS.map(([column, field]) => [field, row[column]]));
+  return Object.fromEntries(
+    DIMENSION_COLUMNS.map(([column, field]) => [field, row[column]]),
+  );
 }
 
 function parseJsonColumn(value, fallback, { id, column, logger }) {
-  if (typeof value !== 'string' || !value) return fallback;
+  if (typeof value !== "string" || !value) return fallback;
   try {
     return JSON.parse(value);
   } catch (error) {
-    logger.error(`[db] evaluation ${id} has unparseable JSON in "${column}":`, error.message);
+    logger.error(
+      `[db] evaluation ${id} has unparseable JSON in "${column}":`,
+      error.message,
+    );
     return fallback;
   }
 }
@@ -66,10 +85,10 @@ export function overallFrom(row) {
 }
 
 const UNREADABLE_IMPROVEMENT = Object.freeze({
-  label: 'Not available',
-  edit: 'This part of the review could not be read.',
-  before: '',
-  after: '',
+  label: "Not available",
+  edit: "This part of the review could not be read.",
+  before: "",
+  after: "",
 });
 
 export function fromEvaluationRow(row, dimensionRows, logger = CONSOLE_LOGGER) {
@@ -79,16 +98,28 @@ export function fromEvaluationRow(row, dimensionRows, logger = CONSOLE_LOGGER) {
     prompt: row.prompt,
     overall: overallFrom(row),
     dimensions: dimensionRows.map(fromDimensionRow),
-    strengths: parseJsonColumn(row.strengths, [], { id: row.id, column: 'strengths', logger }),
-    risks: parseJsonColumn(row.risks, [], { id: row.id, column: 'risks', logger }),
-    top_improvement: parseJsonColumn(row.top_improvement, UNREADABLE_IMPROVEMENT, {
+    strengths: parseJsonColumn(row.strengths, [], {
       id: row.id,
-      column: 'top_improvement',
+      column: "strengths",
       logger,
     }),
+    risks: parseJsonColumn(row.risks, [], {
+      id: row.id,
+      column: "risks",
+      logger,
+    }),
+    top_improvement: parseJsonColumn(
+      row.top_improvement,
+      UNREADABLE_IMPROVEMENT,
+      {
+        id: row.id,
+        column: "top_improvement",
+        logger,
+      },
+    ),
     structural_risks: parseJsonColumn(row.structural_risks, [], {
       id: row.id,
-      column: 'structural_risks',
+      column: "structural_risks",
       logger,
     }),
   };

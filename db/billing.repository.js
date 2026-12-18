@@ -1,4 +1,4 @@
-import { guard } from './guard.js';
+import { guard } from "./guard.js";
 
 const UPSERT_SUBSCRIPTION = `
   INSERT INTO subscriptions
@@ -24,7 +24,7 @@ const SELECT_SUBSCRIPTION_FOR = `
 `;
 
 const SELECT_SUBSCRIPTION_BY_STRIPE =
-  'SELECT * FROM subscriptions WHERE stripe_subscription_id = ?';
+  "SELECT * FROM subscriptions WHERE stripe_subscription_id = ?";
 
 const INSERT_PAYMENT = `
   INSERT INTO payments
@@ -35,18 +35,18 @@ const INSERT_PAYMENT = `
      @stripe_payment_intent_id, @cents, @credits)
 `;
 
-const SELECT_PAYMENTS_FOR = 'SELECT * FROM payments WHERE user_id = ? ORDER BY id DESC';
+const SELECT_PAYMENTS_FOR =
+  "SELECT * FROM payments WHERE user_id = ? ORDER BY id DESC";
 
-const SELECT_PAYMENT = 'SELECT * FROM payments WHERE id = ?';
+const SELECT_PAYMENT = "SELECT * FROM payments WHERE id = ?";
 
-const SELECT_PAYMENT_BY_INVOICE = 'SELECT * FROM payments WHERE stripe_invoice_id = ?';
+const SELECT_PAYMENT_BY_INVOICE =
+  "SELECT * FROM payments WHERE stripe_invoice_id = ?";
 
-const SELECT_PAYMENT_BY_INTENT = 'SELECT * FROM payments WHERE stripe_payment_intent_id = ?';
+const SELECT_PAYMENT_BY_INTENT =
+  "SELECT * FROM payments WHERE stripe_payment_intent_id = ?";
 
-const SET_REFUNDED = 'UPDATE payments SET refunded_cents = ? WHERE id = ?';
-
-
-
+const SET_REFUNDED = "UPDATE payments SET refunded_cents = ? WHERE id = ?";
 
 export function createBillingRepository(db) {
   const upsert = db.prepare(UPSERT_SUBSCRIPTION);
@@ -59,22 +59,26 @@ export function createBillingRepository(db) {
   const selectByIntent = db.prepare(SELECT_PAYMENT_BY_INTENT);
   const setRefundedRow = db.prepare(SET_REFUNDED);
 
-  const upsertSubscription = guard('store a subscription', (record) => {
+  const upsertSubscription = guard("store a subscription", (record) => {
     const pending =
-      'pending_plan_id' in record
+      "pending_plan_id" in record
         ? record.pending_plan_id
-        : (selectByStripe.get(record.stripe_subscription_id)?.pending_plan_id ?? null);
+        : (selectByStripe.get(record.stripe_subscription_id)?.pending_plan_id ??
+          null);
     upsert.run({ ...record, pending_plan_id: pending });
     return selectByStripe.get(record.stripe_subscription_id).id;
   });
 
-  const subscriptionFor = guard('read a subscription', (userId) => selectFor.get(userId));
-
-  const subscriptionByStripeId = guard('read a subscription by stripe id', (stripeId) =>
-    selectByStripe.get(stripeId),
+  const subscriptionFor = guard("read a subscription", (userId) =>
+    selectFor.get(userId),
   );
 
-  const recordPayment = guard('record a payment', (record) => {
+  const subscriptionByStripeId = guard(
+    "read a subscription by stripe id",
+    (stripeId) => selectByStripe.get(stripeId),
+  );
+
+  const recordPayment = guard("record a payment", (record) => {
     const result = insertPayment.run({
       subscription_id: null,
       stripe_invoice_id: null,
@@ -84,20 +88,23 @@ export function createBillingRepository(db) {
     return Number(result.lastInsertRowid);
   });
 
-  const paymentsFor = guard('list payments', (userId) => selectPayments.all(userId));
+  const paymentsFor = guard("list payments", (userId) =>
+    selectPayments.all(userId),
+  );
 
-  const paymentById = guard('read a payment', (id) => selectPayment.get(id));
+  const paymentById = guard("read a payment", (id) => selectPayment.get(id));
 
-  const paymentByInvoice = guard('read a payment by invoice', (invoiceId) =>
+  const paymentByInvoice = guard("read a payment by invoice", (invoiceId) =>
     selectByInvoice.get(invoiceId),
   );
 
-  const paymentByIntent = guard('read a payment by intent', (intentId) =>
+  const paymentByIntent = guard("read a payment by intent", (intentId) =>
     selectByIntent.get(intentId),
   );
 
-  const setRefunded = guard('record a refund', (paymentId, cents) =>
-    setRefundedRow.run(cents, paymentId).changes > 0,
+  const setRefunded = guard(
+    "record a refund",
+    (paymentId, cents) => setRefundedRow.run(cents, paymentId).changes > 0,
   );
 
   return {

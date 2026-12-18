@@ -1,4 +1,4 @@
-import { DatabaseError } from '../lib/errors.js';
+import { DatabaseError } from "../lib/errors.js";
 
 export function guard(describe, fn, { passThrough = [] } = {}) {
   return function guarded(...args) {
@@ -11,11 +11,13 @@ export function guard(describe, fn, { passThrough = [] } = {}) {
       }
       let what;
       try {
-        what = typeof describe === 'function' ? describe(...args) : describe;
+        what = typeof describe === "function" ? describe(...args) : describe;
       } catch {
-        what = 'run a database operation';
+        what = "run a database operation";
       }
-      throw new DatabaseError(`failed to ${what}: ${error.message}`, { cause: error });
+      throw new DatabaseError(`failed to ${what}: ${error.message}`, {
+        cause: error,
+      });
     }
   };
 }

@@ -1,4 +1,4 @@
-import { parseSlug } from './parse.js';
+import { parseSlug } from "./parse.js";
 
 export function ownedId(slug, { resolve, ownerOf, allows }) {
   const parsed = parseSlug(slug);

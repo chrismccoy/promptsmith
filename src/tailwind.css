@@ -9,8 +9,9 @@
   font-weight: 600 800;
   font-display: swap;
   src: url("/fonts/baloo-2-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
-    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
@@ -19,9 +20,9 @@
   font-weight: 600 800;
   font-display: swap;
   src: url("/fonts/baloo-2-latin-ext.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
-    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113,
-    U+2C60-2C7F, U+A720-A7FF;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7,
+    U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
+    U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @font-face {
@@ -30,8 +31,9 @@
   font-weight: 600 800;
   font-display: swap;
   src: url("/fonts/nunito-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
-    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
@@ -40,11 +42,10 @@
   font-weight: 600 800;
   font-display: swap;
   src: url("/fonts/nunito-latin-ext.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
-    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113,
-    U+2C60-2C7F, U+A720-A7FF;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7,
+    U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
+    U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
-
 
 @theme {
   --font-display: "Baloo 2", ui-rounded, "Segoe UI", system-ui, sans-serif;
@@ -254,7 +255,11 @@
     border-radius: 16px;
     color: #fff;
     font-size: 17px;
-    background: linear-gradient(180deg, var(--color-purple-light), var(--color-purple-dark));
+    background: linear-gradient(
+      180deg,
+      var(--color-purple-light),
+      var(--color-purple-dark)
+    );
     box-shadow:
       0 5px 0 var(--color-purple-edge),
       inset 0 3px 0 rgba(255, 255, 255, 0.4);
@@ -289,7 +294,11 @@
 
   .page-pill-on {
     color: #fff;
-    background: linear-gradient(180deg, var(--color-purple-light), var(--color-purple-dark));
+    background: linear-gradient(
+      180deg,
+      var(--color-purple-light),
+      var(--color-purple-dark)
+    );
     box-shadow:
       0 5px 0 var(--color-purple-edge),
       inset 0 3px 0 rgba(255, 255, 255, 0.4);
@@ -363,7 +372,11 @@
   .banner {
     border-radius: 30px;
     padding: 20px;
-    background: linear-gradient(180deg, var(--color-purple-light), var(--color-purple-dark));
+    background: linear-gradient(
+      180deg,
+      var(--color-purple-light),
+      var(--color-purple-dark)
+    );
     box-shadow:
       0 9px 0 0 var(--color-purple-edge),
       0 24px 30px -14px rgba(100, 55, 206, 0.55),
@@ -496,7 +509,11 @@
     cursor: pointer;
     border-radius: 20px;
     padding: 15px 22px 10px;
-    background: linear-gradient(180deg, var(--color-purple-light), var(--color-purple-dark));
+    background: linear-gradient(
+      180deg,
+      var(--color-purple-light),
+      var(--color-purple-dark)
+    );
     box-shadow:
       0 6px 0 var(--color-purple-edge),
       0 16px 20px -12px rgba(100, 55, 206, 0.55),
@@ -588,7 +605,11 @@
 
   .nav-item[aria-current] {
     color: #fff;
-    background: linear-gradient(180deg, var(--color-purple-light), var(--color-purple-dark));
+    background: linear-gradient(
+      180deg,
+      var(--color-purple-light),
+      var(--color-purple-dark)
+    );
     box-shadow:
       0 6px 0 var(--color-purple-edge),
       0 14px 18px -10px rgba(100, 55, 206, 0.5),
@@ -720,7 +741,12 @@
     line-height: 1.05;
     letter-spacing: -0.02em;
     color: var(--on-tint, var(--color-purple-edge));
-    text-shadow: 0 3px 0 color-mix(in oklab, var(--edge, var(--color-purple-edge)) 26%, transparent);
+    text-shadow: 0 3px 0
+      color-mix(
+        in oklab,
+        var(--edge, var(--color-purple-edge)) 26%,
+        transparent
+      );
     margin: 0;
   }
 
@@ -775,8 +801,14 @@
     height: 44px;
     border: 0;
     border-radius: 999px;
-    background: linear-gradient(180deg, var(--color-purple-light), var(--color-purple));
-    box-shadow: 0 5px 0 var(--color-purple-edge), 0 10px 20px rgb(87 49 20 / 18%);
+    background: linear-gradient(
+      180deg,
+      var(--color-purple-light),
+      var(--color-purple)
+    );
+    box-shadow:
+      0 5px 0 var(--color-purple-edge),
+      0 10px 20px rgb(87 49 20 / 18%);
     color: #fff;
     font-size: 18px;
     line-height: 1;
@@ -831,7 +863,11 @@
     height: 100%;
     width: 34%;
     border-radius: 999px;
-    background: linear-gradient(180deg, var(--color-purple-light), var(--color-purple-dark));
+    background: linear-gradient(
+      180deg,
+      var(--color-purple-light),
+      var(--color-purple-dark)
+    );
     box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.4);
     animation: slide 1.8s ease-in-out infinite;
   }
@@ -957,7 +993,11 @@
   }
 
   .toggle-input:checked + .toggle {
-    background: linear-gradient(180deg, var(--color-purple-light), var(--color-purple-dark));
+    background: linear-gradient(
+      180deg,
+      var(--color-purple-light),
+      var(--color-purple-dark)
+    );
     color: #fff;
     box-shadow:
       0 5px 0 var(--color-purple-edge),

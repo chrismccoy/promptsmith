@@ -1,4 +1,4 @@
-import { el, icon, clear } from './dom.js';
+import { el, icon, clear } from "./dom.js";
 
 const CLICK_LOCK_MS = 900;
 const ACTIVATION_BAND = 0.25;
@@ -14,7 +14,6 @@ function currentSectionId(sections, { band, atBottom }) {
   return current;
 }
 
-
 function createNav(navEl) {
   if (!navEl) {
     return { build() {}, sync() {}, reset() {}, listen() {} };
@@ -27,8 +26,8 @@ function createNav(navEl) {
 
   function setActive(id) {
     links.forEach((link, key) => {
-      if (key === id) link.setAttribute('aria-current', 'true');
-      else link.removeAttribute('aria-current');
+      if (key === id) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
     });
   }
 
@@ -38,10 +37,14 @@ function createNav(navEl) {
     const sections = sectionIds
       .map((id) => ({ id, node: document.getElementById(id) }))
       .filter((entry) => entry.node)
-      .map((entry) => ({ id: entry.id, top: entry.node.getBoundingClientRect().top }));
+      .map((entry) => ({
+        id: entry.id,
+        top: entry.node.getBoundingClientRect().top,
+      }));
 
     const atBottom =
-      window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      window.scrollY + window.innerHeight >=
+      document.documentElement.scrollHeight - 2;
     const current = currentSectionId(sections, {
       band: window.innerHeight * ACTIVATION_BAND,
       atBottom,
@@ -54,17 +57,17 @@ function createNav(navEl) {
     links = new Map();
 
     sections.forEach(([id, label, iconName], index) => {
-      const link = el('a', 'nav-item press');
+      const link = el("a", "nav-item press");
       link.href = `#${id}`;
       link.append(icon(iconName), document.createTextNode(label));
-      if (index === 0) link.setAttribute('aria-current', 'true');
+      if (index === 0) link.setAttribute("aria-current", "true");
 
-      link.addEventListener('click', (event) => {
+      link.addEventListener("click", (event) => {
         const target = document.getElementById(id);
         if (!target) return;
         event.preventDefault();
         lockUntil = Date.now() + CLICK_LOCK_MS;
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
         setActive(id);
       });
 
@@ -72,7 +75,9 @@ function createNav(navEl) {
       links.set(id, link);
     });
 
-    sectionIds = sections.map(([id]) => id).filter((id) => document.getElementById(id));
+    sectionIds = sections
+      .map(([id]) => id)
+      .filter((id) => document.getElementById(id));
     sync();
   }
 
@@ -88,7 +93,7 @@ function createNav(navEl) {
     if (listening) return;
     listening = true;
     window.addEventListener(
-      'scroll',
+      "scroll",
       () => {
         if (queued) return;
         queued = true;
@@ -99,7 +104,7 @@ function createNav(navEl) {
       },
       { passive: true },
     );
-    window.addEventListener('resize', sync);
+    window.addEventListener("resize", sync);
   }
 
   return { build, sync, reset, listen };

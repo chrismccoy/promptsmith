@@ -1,4 +1,4 @@
-import { CONSOLE_LOGGER } from '../lib/logger.js';
+import { CONSOLE_LOGGER } from "../lib/logger.js";
 
 export const SCHEMA_VERSION = 11;
 
@@ -375,7 +375,9 @@ export const MIGRATIONS = [
 
 function isFreshDatabase(db) {
   const table = db
-    .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'evaluations'")
+    .prepare(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'evaluations'",
+    )
     .get();
   return !table;
 }
@@ -389,7 +391,7 @@ export function runMigrations(db, logger = CONSOLE_LOGGER) {
     return SCHEMA_VERSION;
   }
 
-  let version = Number(db.pragma('user_version', { simple: true })) || 0;
+  let version = Number(db.pragma("user_version", { simple: true })) || 0;
   if (version < BASELINE_VERSION) return version;
   for (const migration of MIGRATIONS) {
     if (migration.version <= version) continue;
